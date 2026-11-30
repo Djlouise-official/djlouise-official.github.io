@@ -89,9 +89,10 @@ a.book .sub{color:#4a3c14}
     sc:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 10.5a4.5 4.5 0 0 0-8.3-1.9V18h8.3a3.1 3.1 0 0 0 0-6.2zM7.7 9.3h1v8.7h-1zM5.7 11h1v7h-1zM3.7 12.5h1V18h-1zM1.7 14h1v4h-1z"/></svg>',
     fb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.6 1.6-1.6h1.6V4.3A21 21 0 0 0 14.4 4c-2.3 0-3.9 1.4-3.9 4v2.5H8v3h2.5V21z"/></svg>',
     pf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 11.5l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></svg>',
+    web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>'
   };
-  /* Liens provisoires : remplacer href par les vraies adresses */
+  /* Liens par défaut. Louise peut les modifier depuis son espace de gestion. */
   const L=[
     {k:'ig',n:'Instagram',s:'@louise__official_',h:'https://www.instagram.com/louise__official_/'},
     {k:'tt',n:'TikTok',s:'@djlouise_official',h:'https://www.tiktok.com/@djlouise_official'},
@@ -101,7 +102,13 @@ a.book .sub{color:#4a3c14}
     {k:'pf',n:'Portfolio',s:'Presskit 2025 : bio et références',h:'portfolio/'},
     {k:'cal',n:'Réserver DJ Louise',s:'Mariages, soirées, événements',h:'booking/',book:1}
   ];
-  document.getElementById('links').innerHTML=L.map(l=>`<li><a class="link${l.book?' book':''}" href="${l.h}"${l.h.startsWith('http')?' target="_blank" rel="noopener"':''}><span class="ic">${I[l.k]}</span><span><span class="nm">${l.n}</span><span class="sub">${l.s}</span></span><span class="arr">→</span></a></li>`).join('');
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ok=h=>/^https:\/\//i.test(h)||/^[a-z0-9][a-z0-9\-\/]*$/i.test(h);
+  const afficher=L=>document.getElementById('links').innerHTML=L.filter(l=>l&&ok(String(l.h))).map(l=>`<li><a class="link${l.book?' book':''}" href="${esc(l.h)}"${l.h.startsWith('http')?' target="_blank" rel="noopener"':''}><span class="ic">${I[l.k]||I.web}</span><span><span class="nm">${esc(l.n)}</span><span class="sub">${esc(l.s)}</span></span><span class="arr">→</span></a></li>`).join('');
+  afficher(L);
+  /* Liens à jour depuis l'espace de gestion (si indisponible, les liens ci-dessus restent) */
+  fetch('https://script.google.com/macros/s/AKfycbyuo-IokguNZmD0epo6HZo4D2hUGrD7oqYiKnBEp_Tf_irjLhxeRoZ7rB96rG4BJn0D/exec?app=liens')
+    .then(r=>r.json()).then(N=>{if(Array.isArray(N)&&N.length)afficher(N)}).catch(()=>{});
 }
 </script>
 </body>
