@@ -42,7 +42,7 @@ const ADRESSES_AUTORISEES = [
   'louise.amat@outlook.fr',
 ];
 /* Identifiant client Google (console Google Cloud > Identifiants). */
-const CLIENT_ID_GOOGLE = '';
+const CLIENT_ID_GOOGLE = '129452522155-l5n39rlpstc72ftapqtqeairqivl19c5.apps.googleusercontent.com';
 let API_OK_ = false;
 const API_FONCTIONS = {
   gestionDonnees, gestionDecider, gestionNote, gestionAjouter, gestionAnnuler, gestionSupprimer,
