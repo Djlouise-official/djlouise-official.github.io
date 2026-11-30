@@ -228,8 +228,9 @@ function lireMasques_() {
 /** Cache un mail dans l'espace seulement (il reste dans Gmail). */
 function gestionMailMasquer(id) {
   verifier_();
-  const m = lireMasques_().filter(x => x !== id);
-  m.unshift(String(id || '').slice(0, 40));
+  const ids = (Array.isArray(id) ? id : [id]).map(x => String(x || '').slice(0, 40)).filter(Boolean).slice(0, 50);
+  const m = lireMasques_().filter(x => ids.indexOf(x) < 0);
+  m.unshift.apply(m, ids);
   PropertiesService.getScriptProperties().setProperty('mails_masques', JSON.stringify(m.slice(0, 300)));
   return true;
 }
@@ -237,9 +238,8 @@ function gestionMailMasquer(id) {
 /** Met un mail à la corbeille (récupérable 30 jours dans Gmail). */
 function gestionMailCorbeille(id) {
   verifier_();
-  const t = GmailApp.getThreadById(String(id || ''));
-  if (!t) throw new Error('Mail introuvable.');
-  t.moveToTrash();
+  const ids = (Array.isArray(id) ? id : [id]).map(String).slice(0, 50);
+  ids.forEach(x => { const t = GmailApp.getThreadById(x); if (t) t.moveToTrash(); });
   return true;
 }
 
