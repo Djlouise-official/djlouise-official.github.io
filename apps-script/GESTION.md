@@ -19,10 +19,10 @@ On l'ajoute au script de réservation qui existe déjà, pour qu'il voie les mê
 2. Tapez le nom **Gestion** (sans rien d'autre) puis Entrée.
 3. Effacez le petit texte qui apparaît, puis collez le contenu de `Gestion.gs`.
 
-## 4. Ajouter le fichier `Gestion` (HTML)
+## 4. Ajouter le fichier `GestionPage` (HTML)
 1. Encore **+** à côté de **Fichiers**, puis **HTML**.
-2. Tapez le nom **Gestion** puis Entrée.
-3. Effacez tout le texte, puis collez le contenu de `Gestion.html`.
+2. Tapez le nom **GestionPage** puis Entrée.
+3. Effacez tout le texte, puis collez le contenu de `GestionPage.html`.
 4. Cliquez sur l'icône **disquette** pour enregistrer.
 
 ## 5. Autoriser les mails (nouvelle permission)

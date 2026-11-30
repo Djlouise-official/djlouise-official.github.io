@@ -35,7 +35,7 @@ function verifier_() {
 function routeGestion_(p) {
   if (p.app === 'liens') return liensPublics_();
   if (estLouise_()) {
-    return HtmlService.createHtmlOutputFromFile('Gestion')
+    return HtmlService.createHtmlOutputFromFile('GestionPage')
       .setTitle('DJ Louise · Gestion')
       .addMetaTag('viewport', 'width=device-width,initial-scale=1,viewport-fit=cover')
       .setFaviconUrl(SITE + 'assets/apple-touch-icon.png');
