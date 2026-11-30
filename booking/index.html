@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Réserver DJ Louise : demande de devis pour mariage, anniversaire, soirée privée ou événement.">
+<title>Réserver DJ Louise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f3bff,#0d1a8c);--ink:#ffe3ef;--soft:light-dark(#c9d2ff,#aab6ff);--acc:#e9ff5c;--row:light-dark(rgba(255,255,255,.12),rgba(255,255,255,.08));--line:rgba(255,255,255,.28);--dark:#10124a;--err:#ffb3c7}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding-block:clamp(24px,5vw,56px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.back{color:var(--soft);text-decoration:none;font-size:15px;display:inline-block;margin-bottom:18px}
+.back:hover{color:var(--ink)}
+h1{font:800 clamp(38px,10vw,56px)/1.02 Syne,"Arial Black",sans-serif;letter-spacing:-.02em;margin:0}
+.lead{color:var(--soft);margin:10px 0 26px;font-size:17px}
+fieldset{border:0;margin:0 0 14px;padding:18px 16px;background:var(--row);border-radius:18px;display:grid;gap:14px}
+legend{float:left;width:100%;font:800 15px/1 Syne,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:2px}
+legend+*{clear:both}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:400px){.row{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+label small{font-weight:400;color:var(--soft)}
+input,select,textarea{font:inherit;font-weight:400;color:var(--dark);background:#fff;border:2px solid transparent;border-radius:12px;padding:12px;width:100%;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(233,255,92,.35)}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:block;font-weight:500}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-block;padding:10px 14px;border-radius:99px;border:2px solid var(--line);cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--dark);font-weight:700}
+.chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.recap{background:var(--ink);color:var(--dark);border-radius:18px;padding:18px 16px;margin:20px 0 16px}
+.recap h2{font:800 20px/1.1 Syne,sans-serif;margin:0 0 12px}
+.recap dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.recap dt{color:#4a4d8a}
+.recap dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.recap p{margin:12px 0 0;font-size:14px;color:#4a4d8a}
+button{font:800 18px/1 Syne,sans-serif;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--acc);color:var(--dark);cursor:pointer;transition:transform .15s,background .15s}
+button:hover{background:#f3ffa0}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:500}
+.msg.ok{background:var(--acc);color:var(--dark)}
+.msg.ko{background:var(--err);color:var(--dark)}
+.hp{position:absolute;left:-9999px}
+.done{text-align:center;padding:40px 0}
+.done h2{font:800 32px/1.1 Syne,sans-serif;margin:0 0 10px}
+.done p{color:var(--soft)}
+.done a{color:var(--acc)}
+.fine{color:var(--soft);font-size:13px;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← DJ Louise</a>
+  <h1>Réserver DJ Louise</h1>
+  <p class="lead">Racontez-nous votre événement. Louise vous répond par mail avec un devis adapté.</p>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>L'événement</legend>
+      <label>Type d'événement
+        <select name="type" required>
+          <option value="">Choisir…</option>
+          <option>Mariage</option>
+          <option>Anniversaire</option>
+          <option>Soirée privée</option>
+          <option>Soirée d'entreprise</option>
+          <option>Bar / club / restaurant</option>
+          <option>Baptême / communion</option>
+          <option>Association / festival</option>
+          <option>Autre</option>
+        </select>
+      </label>
+      <label>Pour qui ? <small>Nom de la ou des personnes fêtées (ex. Marie &amp; Tom)</small>
+        <input name="concernes" required autocomplete="off">
+      </label>
+      <label>Nombre d'invités
+        <input name="invites" type="number" min="1" max="5000" inputmode="numeric" required>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Date et horaires</legend>
+      <label>Date
+        <input name="date" type="date" required>
+      </label>
+      <div class="row">
+        <label>Début
+          <input name="debut" type="time" required>
+        </label>
+        <label>Durée
+          <select name="heures" required>
+            <option value="">Heures…</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Le lieu</legend>
+      <label>Nom de la salle ou du lieu
+        <input name="salle" placeholder="ex. Domaine des Tilleuls">
+      </label>
+      <label>Adresse
+        <input name="adresse" required autocomplete="street-address" placeholder="Rue, code postal, ville">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>La prestation</legend>
+      <div class="chips" role="radiogroup" aria-label="Prestation">
+        <label><input type="radio" name="prestation" value="DJ seule (matériel sur place)" required><span>DJ seule</span></label>
+        <label><input type="radio" name="prestation" value="DJ + sonorisation"><span>DJ + sono</span></label>
+        <label><input type="radio" name="prestation" value="DJ + sono + lumières"><span>DJ + sono + lumières</span></label>
+        <label><input type="radio" name="prestation" value="Je ne sais pas encore"><span>Je ne sais pas</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Vos coordonnées</legend>
+      <label>Nom et prénom
+        <input name="nom" required autocomplete="name">
+      </label>
+      <label>Email
+        <input name="email" type="email" required autocomplete="email" inputmode="email">
+      </label>
+      <label>Téléphone
+        <input name="tel" type="tel" required autocomplete="tel" inputmode="tel">
+      </label>
+      <label>Message <small>Style de musique, déroulé de la soirée, questions…</small>
+        <textarea name="message"></textarea>
+      </label>
+      <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </fieldset>
+
+    <section class="recap" aria-live="polite">
+      <h2>Aperçu de votre demande</h2>
+      <dl id="recap"></dl>
+      <p>Le tarif dépend de la prestation, de la durée et du type d'événement. Louise vous enverra un devis par mail.</p>
+    </section>
+
+    <button id="go" type="submit">Envoyer ma demande</button>
+    <div id="msg" class="msg" hidden></div>
+    <p class="fine">Votre demande n'engage à rien tant que Louise ne l'a pas confirmée.</p>
+  </form>
+
+  <div id="done" class="done" hidden>
+    <h2>Demande envoyée !</h2>
+    <p>Merci. Louise a bien reçu votre demande et vous répond très vite par mail.</p>
+    <p><a href="../">Retour à la page de DJ Louise</a></p>
+  </div>
+</div>
+
+<script>
+// Coller ici l'URL du script Google (« Application Web ») une fois déployé.
+const SCRIPT_URL = '';
+
+const f = document.getElementById('f');
+const hSel = f.heures;
+for (let h = 1; h <= 10; h++) hSel.add(new Option(h + (h > 1 ? ' heures' : ' heure'), h));
+f.date.min = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+
+function fin(debut, heures) {
+  if (!debut || !heures) return '';
+  const [h, m] = debut.split(':').map(Number);
+  const t = (h * 60 + m + heures * 60) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, '0') + 'h' + String(t % 60).padStart(2, '0');
+}
+function dateFr(d) {
+  if (!d) return '';
+  const [y, mo, da] = d.split('-').map(Number);
+  return new Date(y, mo - 1, da).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function recap() {
+  const d = Object.fromEntries(new FormData(f));
+  const rows = [
+    ['Événement', d.type],
+    ['Pour', d.concernes],
+    ['Invités', d.invites],
+    ['Date', dateFr(d.date)],
+    ['Horaires', d.debut && d.heures ? d.debut.replace(':', 'h') + ' → ' + fin(d.debut, +d.heures) + ' (' + d.heures + ' h)' : ''],
+    ['Lieu', [d.salle, d.adresse].filter(Boolean).join(', ')],
+    ['Prestation', d.prestation],
+  ];
+  document.getElementById('recap').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v ? esc(v) : '—'}</dd>`).join('');
+}
+f.addEventListener('input', recap);
+f.addEventListener('change', recap);
+recap();
+
+const msg = document.getElementById('msg');
+function show(text, ok) { msg.textContent = text; msg.className = 'msg ' + (ok ? 'ok' : 'ko'); msg.hidden = false; }
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  let firstBad = null;
+  f.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.type === 'radio') return;
+    const bad = !el.checkValidity();
+    el.setAttribute('aria-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  if (!f.prestation.value && !firstBad) firstBad = f.querySelector('[name=prestation]');
+  if (firstBad) { show('Merci de remplir les champs manquants.', false); firstBad.focus(); return; }
+  if (!SCRIPT_URL) { show("Le formulaire n'est pas encore relié. Écrivez à louisebooking975@gmail.com en attendant.", false); return; }
+
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  try {
+    const body = new URLSearchParams(new FormData(f));
+    body.set('fin', fin(f.debut.value, +f.heures.value));
+    await fetch(SCRIPT_URL, {method: 'POST', mode: 'no-cors', body});
+    f.hidden = true;
+    document.getElementById('done').hidden = false;
+    scrollTo(0, 0);
+  } catch {
+    show("L'envoi n'a pas marché. Réessayez ou écrivez à louisebooking975@gmail.com.", false);
+    btn.disabled = false; btn.textContent = 'Envoyer ma demande';
+  }
+});
+</script>
+</body>
+</html>
