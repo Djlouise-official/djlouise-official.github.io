@@ -70,12 +70,50 @@ function verifierJeton_(jeton) {
   return email;
 }
 
+/* Après une connexion Google réussie, l'appareil reçoit une clé de session
+   aléatoire valable 30 jours : elle n'a plus à se reconnecter à chaque fois.
+   Seule l'empreinte de la clé est gardée ici ; « Se déconnecter » l'efface. */
+const SESSION_JOURS = 30;
+function empreinte_(x) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, x));
+}
+function creerSession_(email) {
+  const cle = 's.' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const fin = Date.now() + SESSION_JOURS * 864e5;
+  PropertiesService.getScriptProperties().setProperty('session_' + empreinte_(cle), JSON.stringify({ e: email, x: fin }));
+  nettoyerSessions_();
+  return { t: cle, x: fin };
+}
+function lireSession_(cle) {
+  const props = PropertiesService.getScriptProperties();
+  const nom = 'session_' + empreinte_(cle);
+  const v = props.getProperty(nom);
+  if (!v) return null;
+  const o = JSON.parse(v);
+  if (o.x < Date.now() || ADRESSES_AUTORISEES.indexOf(o.e) < 0) { props.deleteProperty(nom); return null; }
+  return o.e;
+}
+function nettoyerSessions_() {
+  const props = PropertiesService.getScriptProperties();
+  const tout = props.getProperties();
+  Object.keys(tout).forEach(function (k) {
+    if (k.indexOf('session_') !== 0) return;
+    try { if (JSON.parse(tout[k]).x < Date.now()) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); }
+  });
+}
+
 /** Appels de l'espace depuis le site : POST texte JSON {f, a, t}. */
 function apiGestion_(corps) {
   let rep;
   try {
     const q = JSON.parse(corps);
-    const email = verifierJeton_(String(q.t || ''));
+    const t = String(q.t || '');
+    const parSession = t.indexOf('s.') === 0;
+    if (parSession && q.f === 'deconnexion') {
+      PropertiesService.getScriptProperties().deleteProperty('session_' + empreinte_(t));
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+    const email = parSession ? lireSession_(t) : verifierJeton_(t);
     if (!email) {
       rep = { ok: false, connexion: true, err: 'Cette adresse n\'a pas accès à l\'espace DJ.' };
     } else {
@@ -83,6 +121,7 @@ function apiGestion_(corps) {
       if (!f) throw new Error('fonction inconnue');
       API_OK_ = true;
       rep = { ok: true, r: f.apply(null, Array.isArray(q.a) ? q.a : []) };
+      if (!parSession) rep.session = creerSession_(email);
     }
   } catch (e) {
     rep = { ok: false, err: String(e && e.message || e) };
