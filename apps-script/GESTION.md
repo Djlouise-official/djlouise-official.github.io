@@ -38,7 +38,7 @@ On l'ajoute au script de réservation qui existe déjà, pour qu'il voie les mê
    - Exécuter en tant que : **Moi**
    - Qui peut accéder : **Seulement moi** ⚠️ (très important)
 4. **Déployer**, puis copiez l'**URL de l'application Web** et envoyez-la à Claude.
-   Claude la branche sur la page https://djlouise-official.github.io/gestion/
+   (déjà fait : elle est branchée sur la page https://djlouise-official.github.io/gestion/
 
 ## 7. Mettre à jour la réservation (pour gérer le Linktree)
 Ne rien changer au formulaire de réservation : cette étape fait seulement passer le site public sur la nouvelle version du script.

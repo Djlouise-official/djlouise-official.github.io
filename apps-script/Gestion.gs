@@ -38,7 +38,7 @@ function routeGestion_(p) {
     return HtmlService.createHtmlOutputFromFile('GestionPage')
       .setTitle('DJ Louise · Gestion')
       .addMetaTag('viewport', 'width=device-width,initial-scale=1,viewport-fit=cover')
-      .setFaviconUrl(SITE + 'assets/apple-touch-icon.png');
+      .setFaviconUrl(SITE + 'assets/icone-espace-dj.png');
   }
   if (p.app === 'gestion') return page('Accès réservé', 'Cet espace est réservé à DJ Louise. Connectez-vous avec son compte Google.');
   return null; // laisse doGet afficher « Lien invalide »
@@ -122,6 +122,49 @@ function gestionAjouter(x) {
   return id;
 }
 
+/** Annule une date acceptée : retire l'événement de l'agenda et prévient le client par mail. */
+function gestionAnnuler(id, mot) {
+  verifier_();
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(10000);
+  try {
+    const d = lire(id);
+    if (!d) throw new Error('Date introuvable.');
+    if (d.statut !== 'acceptée') return 'Cette date est déjà ' + d.statut + '.';
+    if (d.evenementId) {
+      try { const ev = CalendarApp.getDefaultCalendar().getEventById(d.evenementId); if (ev) ev.deleteEvent(); } catch (e) { /* déjà supprimé */ }
+    }
+    const message = String(mot || '').trim().slice(0, 2000);
+    let mailEnvoye = false;
+    if (/^\S+@\S+\.\S+$/.test(d.email || '')) {
+      MailApp.sendEmail({
+        to: d.email,
+        replyTo: LOUISE_EMAIL,
+        name: NOM_DJ,
+        subject: `${NOM_DJ} : annulation de votre ${String(d.type || 'événement').toLowerCase()} du ${dateFr(d.date)}`,
+        htmlBody: `
+          <div style="font-family:Arial,sans-serif;max-width:560px;line-height:1.5">
+            <p>Bonjour ${esc(d.nom)},</p>
+            <p>Je suis vraiment désolée, mais je ne pourrai finalement pas assurer votre ${esc(String(d.type || 'événement').toLowerCase())} du <b>${esc(dateFr(d.date))}</b>.</p>
+            ${message ? `<p>${esc(message).replace(/\n/g, '<br>')}</p>` : ''}
+            <p>Je vous prie de m'excuser pour ce changement. N'hésitez pas à répondre à ce mail si vous avez la moindre question.</p>
+            <p>Bien à vous,<br>Louise<br>${NOM_DJ}</p>
+          </div>`,
+      });
+      mailEnvoye = true;
+    }
+    d.statut = 'annulée';
+    d.annuleeLe = new Date().toISOString();
+    if (message) d.motifAnnulation = message;
+    PropertiesService.getScriptProperties().setProperty('demande_' + id, JSON.stringify(d));
+    return mailEnvoye
+      ? 'Date annulée. Le client a reçu un mail d\'annulation et l\'événement est retiré de votre agenda.'
+      : 'Date annulée et retirée de votre agenda (pas d\'email client, aucun mail envoyé).';
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
 /** Supprime une date ajoutée à la main (et son événement dans l'agenda). */
 function gestionSupprimer(id) {
   verifier_();
@@ -175,6 +218,15 @@ function gestionMails() {
       nb: ms.length,
     };
   });
+}
+
+/** Met un mail à la corbeille (récupérable 30 jours dans Gmail). */
+function gestionMailCorbeille(id) {
+  verifier_();
+  const t = GmailApp.getThreadById(String(id || ''));
+  if (!t) throw new Error('Mail introuvable.');
+  t.moveToTrash();
+  return true;
 }
 
 /* ---------- Liens du Linktree ---------- */

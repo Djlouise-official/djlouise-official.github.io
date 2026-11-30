@@ -106,6 +106,10 @@ input[type=date],input[type=time],input[type=tel],input[type=email]{width:100%;b
 .mail.nl{border-color:var(--acc)}
 .mail.nl .de::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:middle}
 .mail:not(.nl) .su{color:var(--soft)}
+.mailr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:stretch}
+.corb{border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--soft);display:grid;place-items:center}
+.corb svg{width:20px;height:20px}
+.corb.sur{background:var(--ko);color:#1c0907;border-color:var(--ko)}
 /* Réseaux */
 .reseaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .res{display:grid;justify-items:center;gap:8px;padding:16px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;text-align:center}
@@ -200,6 +204,7 @@ var I={
   inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   coeur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg>',
+  corb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   haut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 14l6-6 6 6"/></svg>',
   bas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 10l6 6 6-6"/></svg>',
   crayon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
@@ -268,11 +273,11 @@ function montrer(k){
 function rendreTout(){rendreOnglets();rendreDates();rendreDemandes();rendreReseaux();if(S.onglet==='agenda')rendreAgenda();if(S.onglet==='mails')chargerMails()}
 
 /* ---------- Cartes ---------- */
-function carte(d,cls){
+function carte(d,cls,extra){
   var dt=parse(d.date);
   var sous=[lieu(d)||'Lieu à préciser',heure(d.debut)+(d.heures?' · '+d.heures+' h':'')].filter(Boolean);
   return '<button class="carte" data-detail="'+esc(d.id)+'"><span class="jour '+(cls||'')+'"><b>'+dt.getDate()+'</b><i>'+MOIS_C[dt.getMonth()]+'</i></span>'+
-    '<span><span class="t">'+esc(d.type)+(d.concernes?' · '+esc(d.concernes):'')+'</span>'+
+    '<span>'+(extra||'')+'<span class="t">'+esc(d.type)+(d.concernes?' · '+esc(d.concernes):'')+'</span>'+
     sous.map(function(s){return '<span class="s">'+esc(s)+'</span>'}).join('')+
     (cls==='attente'?'':(d.notes?'<span class="s">📝 '+esc(d.notes.split('\n')[0].slice(0,60))+'</span>':''))+'</span></button>';
 }
@@ -286,7 +291,7 @@ function rendreDates(){
     '<div class="stat"><b>'+futures.filter(function(d){return d.date.slice(0,7)===auj.slice(0,7)}).length+'</b><span>ce mois-ci</span></div></div>';
   if(att)h+='<div class="rang"><button class="btn or" data-onglet="demandes">Voir '+(att>1?'les '+att+' demandes':'la demande')+' en attente →</button></div>';
   h+='<div class="mois"><h2>Prochaines dates</h2><button class="btn or" data-ajouter style="width:auto">+ Ajouter</button></div>';
-  h+=futures.length?'<div class="liste">'+futures.map(function(d){return carte(d)}).join('')+'</div>':'<div class="vide">Aucune date à venir pour l\'instant. Les réservations acceptées et les dates ajoutées à la main apparaîtront ici.</div>';
+  h+=futures.length?'<div class="liste">'+futures.map(function(d){return '<div class="dem" style="border-color:var(--line)">'+carte(d)+'<div class="choix" style="grid-template-columns:1fr"><button class="non" data-annuler="'+esc(d.id)+'">✕ Annuler cette date</button></div></div>'}).join('')+'</div>':'<div class="vide">Aucune date à venir pour l\'instant. Les réservations acceptées et les dates ajoutées à la main apparaîtront ici.</div>';
   h+='<p class="s" style="margin-top:14px">Une date réservée ailleurs (téléphone, bouche-à-oreille) ? Appuyez sur « + Ajouter » : elle s\'ajoute ici et dans Google Agenda.</p>';
   $('v-dates').innerHTML=h;
 }
@@ -297,10 +302,10 @@ function rendreDemandes(){
   h+=att.length?'<div class="liste">'+att.map(function(d){
     return '<div class="dem">'+carte(d,'attente')+'<div class="choix"><button class="oui" data-decider="accepter" data-id="'+esc(d.id)+'">✓ Accepter</button><button class="non" data-decider="refuser" data-id="'+esc(d.id)+'">✕ Refuser</button></div></div>';
   }).join('')+'</div>':'<div class="vide">Aucune demande en attente. Vous êtes à jour ✨</div>';
-  var hist=S.demandes.filter(function(d){return d.statut!=='en attente'&&d.source!=='manuel'}).sort(function(a,b){return (b.traiteLe||b.recuLe||'')<(a.traiteLe||a.recuLe||'')?-1:1});
+  var hist=S.demandes.filter(function(d){return d.statut!=='en attente'&&(d.source!=='manuel'||d.statut==='annulée')}).sort(function(a,b){return (b.traiteLe||b.recuLe||'')<(a.traiteLe||a.recuLe||'')?-1:1});
   if(hist.length){
     h+='<h2>Déjà traitées <small>'+hist.length+'</small></h2><div class="liste">'+hist.map(function(d){
-      return '<div style="position:relative">'+carte(d,d.statut==='acceptée'?'':'passe')+'<span class="pill '+(d.statut==='acceptée'?'ok':'ko')+'" style="position:absolute;top:10px;right:10px">'+esc(d.statut)+'</span></div>';
+      return carte(d,d.statut==='acceptée'?'':'passe','<span class="pill '+(d.statut==='acceptée'?'ok':'ko')+'" style="margin-bottom:4px">'+esc(d.statut)+'</span>');
     }).join('')+'</div>';
   }
   h+='<p class="s" style="margin-top:18px">Accepter ou refuser ici fait exactement la même chose que les boutons du mail : le client reçoit son mail et, si vous acceptez, la date s\'ajoute à votre Google Agenda.</p>';
@@ -311,7 +316,7 @@ function rendreDemandes(){
 function ligne(k,v){return v?'<div class="ligne"><span>'+k+'</span><b>'+v+'</b></div>':''}
 function ouvrirDetail(id){
   var d=S.demandes.filter(function(x){return x.id===id})[0];if(!d)return;
-  var pill=d.source==='manuel'?'<span class="pill ok">ajoutée à la main</span>':d.statut==='en attente'?'<span class="pill">en attente</span>':'<span class="pill '+(d.statut==='acceptée'?'ok':'ko')+'">'+esc(d.statut)+'</span>';
+  var pill=d.source==='manuel'&&d.statut==='acceptée'?'<span class="pill ok">ajoutée à la main</span>':d.statut==='en attente'?'<span class="pill">en attente</span>':'<span class="pill '+(d.statut==='acceptée'?'ok':'ko')+'">'+esc(d.statut)+'</span>';
   var l=lieu(d);
   var h='<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div>'+
     '<h3>'+esc(d.type)+(d.concernes?' · '+esc(d.concernes):'')+'</h3><div>'+pill+' <span class="s" style="display:inline">'+esc(dateLongue(d.date))+'</span></div>';
@@ -331,7 +336,9 @@ function ouvrirDetail(id){
     (d.date?'<a class="btn" href="https://calendar.google.com/calendar/r/day/'+d.date.replace(/-/g,'/')+'">📅 Agenda</a>':'')+'</div>';
   h+='<label class="champ">Mes notes (visibles par moi seule)<textarea id="note" data-id="'+esc(d.id)+'" placeholder="Ex. : acompte reçu, playlist, contact de la salle…">'+esc(d.notes||'')+'</textarea></label>'+
     '<div class="rang"><button class="btn or" id="sauverNote">Enregistrer la note</button></div><div class="etat" id="etatNote"></div>';
-  if(d.source==='manuel')h+='<div class="rang" style="margin-top:22px"><button class="btn ko" id="supprimer" data-id="'+esc(d.id)+'">Supprimer cette date</button></div>';
+  if(d.statut==='acceptée'&&d.date>=AUJ())h+='<div class="rang" style="margin-top:22px"><button class="btn ko" data-annuler="'+esc(d.id)+'">Annuler cette date</button></div>';
+  if(d.statut==='annulée')h+='<p class="s" style="margin-top:16px">Date annulée'+(d.annuleeLe?' le '+esc(new Date(d.annuleeLe).toLocaleDateString('fr-FR',{dateStyle:'long'})):'')+(d.motifAnnulation?' : '+esc(d.motifAnnulation):'')+'</p>';
+  if(d.source==='manuel')h+='<div class="rang" style="margin-top:12px"><button class="btn" id="supprimer" data-id="'+esc(d.id)+'">Supprimer (erreur de saisie)</button></div>';
   ouvrirFeuille(h);
 }
 function ouvrirFeuille(h){$('feuille').innerHTML=h;$('feuille').scrollTop=0;$('sheet').classList.add('ouvert');document.body.style.overflow='hidden'}
@@ -369,6 +376,26 @@ function confirmer(b){
   }).then(function(){setTimeout(fermerFeuille,1200)}).catch(function(e){b.disabled=false;b.textContent='Réessayer';erreur(e)});
 }
 
+/* ---------- Annuler une date acceptée ---------- */
+function demanderAnnulation(id){
+  var d=S.demandes.filter(function(x){return x.id===id})[0];if(!d)return;
+  var mail=/^\S+@\S+\.\S+$/.test(d.email||'');
+  ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div>'+
+    '<h3>Annuler cette date ?</h3>'+
+    '<p>'+esc(d.type)+' · <b>'+esc(dateLongue(d.date))+'</b><br><span class="s">'+esc(d.nom||'')+(lieu(d)?' · '+esc(lieu(d)):'')+'</span></p>'+
+    '<p class="s">'+(mail?'Le client ('+esc(d.email)+') recevra un mail d\'annulation poli, et la date sera retirée de votre Google Agenda.':'Pas d\'email client enregistré : aucun mail ne sera envoyé. La date sera retirée de votre Google Agenda.')+'</p>'+
+    (mail?'<label class="champ">Petit mot à ajouter dans le mail (facultatif)<textarea id="motAnnul" style="min-height:90px" placeholder="Ex. : un imprévu familial, je peux vous recommander une collègue…"></textarea></label>':'')+
+    '<div class="rang"><button class="btn ko" id="confAnnul" data-id="'+esc(id)+'">Oui, annuler la date</button><button class="btn" data-fermer>Non, garder</button></div><div class="etat" id="etatAnnul"></div>');
+}
+function confirmerAnnulation(b){
+  b.disabled=true;b.textContent='Un instant…';
+  var mot=$('motAnnul')?$('motAnnul').value:'';
+  run('gestionAnnuler',b.dataset.id,mot).then(function(m){
+    $('etatAnnul').textContent=m;b.remove();toast('Date annulée');S.agenda={};
+    return charger();
+  }).then(function(){setTimeout(fermerFeuille,1800)}).catch(function(e){b.disabled=false;b.textContent='Réessayer';erreur(e)});
+}
+
 /* ---------- Agenda (semaine ou mois) ---------- */
 function lundi(dt){var d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function plus(dt,n){var d=new Date(dt);d.setDate(d.getDate()+n);return d}
@@ -396,6 +423,7 @@ function contenuJour(k,evs){
 function itemHtml(it){
   var inner='<span><span class="t">'+esc(it.titre)+'</span><span class="s">'+esc(it.h)+(it.lieu?' · '+esc(it.lieu):'')+'</span></span>';
   var cls='ev'+(it.att?' att':it.presta?'':' perso');
+  if(it.dem&&it.dem.statut==='acceptée'&&it.j>=AUJ())return '<div class="mailr"><button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button><button class="corb" data-annuler="'+esc(it.dem.id)+'" aria-label="Annuler cette date" style="color:var(--ko);font-size:18px;font-weight:700">✕</button></div>';
   return it.dem?'<button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button>':'<a class="'+cls+'" href="https://calendar.google.com/calendar/r/day/'+it.j.replace(/-/g,'/')+'">'+inner+'</a>';
 }
 function rendreAgenda(){
@@ -470,9 +498,9 @@ function rendreMails(){
   var nl=S.mails.filter(function(m){return m.nonLu}).length;
   var h='<h2>Boîte de réception <small>'+(nl?nl+' non lu'+(nl>1?'s':''):'tout est lu')+'</small></h2>';
   h+=S.mails.length?'<div class="liste">'+S.mails.map(function(m){
-    return '<a class="mail'+(m.nonLu?' nl':'')+'" href="https://mail.google.com/mail/u/0/#inbox/'+esc(m.id)+'"><span class="l1"><span class="de">'+esc(nomDe(m.de))+(m.nb>1?' <span class="s" style="display:inline">('+m.nb+')</span>':'')+'</span><span class="dt">'+esc(depuis(m.date))+'</span></span><span class="su">'+esc(m.sujet)+'</span><span class="ex">'+esc(m.extrait)+'</span></a>';
+    return '<div class="mailr"><a class="mail'+(m.nonLu?' nl':'')+'" href="https://mail.google.com/mail/u/0/#inbox/'+esc(m.id)+'"><span class="l1"><span class="de">'+esc(nomDe(m.de))+(m.nb>1?' <span class="s" style="display:inline">('+m.nb+')</span>':'')+'</span><span class="dt">'+esc(depuis(m.date))+'</span></span><span class="su">'+esc(m.sujet)+'</span><span class="ex">'+esc(m.extrait)+'</span></a><button class="corb" data-corbeille="'+esc(m.id)+'" aria-label="Supprimer ce mail">'+I.corb+'</button></div>';
   }).join('')+'</div>':'<div class="vide">Boîte de réception vide.</div>';
-  h+='<div class="rang"><a class="btn or" href="https://mail.google.com/mail/u/0/#inbox">Ouvrir Gmail</a></div>';
+  h+='<p class="s" style="margin-top:12px">La corbeille envoie le mail dans la corbeille de Gmail : il reste récupérable pendant 30 jours.</p><div class="rang"><a class="btn or" href="https://mail.google.com/mail/u/0/#inbox">Ouvrir Gmail</a></div>';
   $('v-mails').innerHTML=h;
 }
 
@@ -517,6 +545,14 @@ document.addEventListener('click',function(ev){
   if(t.id==='confirmer'){confirmer(t);return}
   if(ds.detail){ouvrirDetail(ds.detail);return}
   if(t.id==='sauverNote'){sauverNote();return}
+  if(ds.corbeille){
+    if(!t.classList.contains('sur')){t.classList.add('sur');toast('Touchez encore la corbeille pour supprimer');setTimeout(function(){t.classList.remove('sur')},4000);return}
+    t.disabled=true;
+    run('gestionMailCorbeille',ds.corbeille).then(function(){S.mails=S.mails.filter(function(m){return m.id!==ds.corbeille});rendreMails();toast('Mail mis à la corbeille')}).catch(function(e){t.disabled=false;erreur(e)});
+    return;
+  }
+  if(ds.annuler){demanderAnnulation(ds.annuler);return}
+  if(t.id==='confAnnul'){confirmerAnnulation(t);return}
   if('ajouter' in ds){formDate(ds.ajouter);return}
   if(t.id==='fd-ok'){ajouterDate(t);return}
   if(t.id==='supprimer'){
@@ -575,6 +611,8 @@ function demo(fn,a){
   if(fn==='gestionDecider'){demo.d.forEach(function(d){if(d.id===a[0]){d.statut=a[1]==='accepter'?'acceptée':'refusée';d.traiteLe=new Date().toISOString()}});return a[1]==='accepter'?'✅ Réservation acceptée (démo).':'❌ Réservation refusée (démo).'}
   if(fn==='gestionLiens'){demo.l=a[0];return a[0]}
   if(fn==='gestionAjouter'){var n=JSON.parse(JSON.stringify(a[0]));n.id='m'+Date.now();n.statut='acceptée';n.source='manuel';demo.d.push(n);return n.id}
+  if(fn==='gestionAnnuler'){demo.d.forEach(function(d){if(d.id===a[0]){d.statut='annulée';d.annuleeLe=new Date().toISOString()}});return 'Date annulée (démo).'}
+  if(fn==='gestionMailCorbeille')return true;
   if(fn==='gestionSupprimer'){demo.d=demo.d.filter(function(d){return d.id!==a[0]});return true}
   if(fn==='gestionAgenda')return [
     {id:'ev1',titre:'🎧 Mariage : Camille & Hugo',j:j(12),h:'19:00 – 01:00',lieu:'Domaine des Tilleuls'},
