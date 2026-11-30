@@ -1,7 +1,7 @@
 {
   "name": "Espace DJ Louise",
   "short_name": "Espace DJ",
-  "start_url": "./?go=1",
+  "start_url": "./",
   "scope": "./",
   "display": "browser",
   "background_color": "#0a0907",

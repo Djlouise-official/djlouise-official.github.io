@@ -28,7 +28,68 @@ function estLouise_() {
 }
 
 function verifier_() {
-  if (!estLouise_()) throw new Error('Accès réservé à DJ Louise.');
+  if (!API_OK_ && !estLouise_()) throw new Error('Accès réservé à DJ Louise.');
+}
+
+/* ---------- Connexion depuis le site (bouton « Se connecter avec Google ») ---------- */
+
+/* Adresses autorisées à ouvrir l'espace (en minuscules). */
+const ADRESSES_AUTORISEES = [
+  'louisebooking975@gmail.com',
+  'louiseaimee764@gmail.com',
+  'mimilamarseillaise@gmail.com',
+  'mireille_landucci@yahoo.fr',
+  'louise.amat@outlook.fr',
+];
+/* Identifiant client Google (console Google Cloud > Identifiants). */
+const CLIENT_ID_GOOGLE = '';
+let API_OK_ = false;
+const API_FONCTIONS = {
+  gestionDonnees, gestionDecider, gestionNote, gestionAjouter, gestionAnnuler, gestionSupprimer,
+  gestionAgenda, gestionMails, gestionMailMasquer, gestionMailCorbeille, gestionLiens,
+};
+
+/** Vérifie auprès de Google le jeton de connexion, puis l'adresse. */
+function verifierJeton_(jeton) {
+  if (!CLIENT_ID_GOOGLE || !jeton) return null;
+  const cache = CacheService.getScriptCache();
+  const cle = 'jt_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, jeton));
+  const deja = cache.get(cle);
+  if (deja) return deja;
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(jeton), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return null;
+  const i = JSON.parse(r.getContentText());
+  const email = String(i.email || '').toLowerCase();
+  if (i.aud !== CLIENT_ID_GOOGLE) return null;
+  if (String(i.email_verified) !== 'true') return null;
+  if (['accounts.google.com', 'https://accounts.google.com'].indexOf(i.iss) < 0) return null;
+  if (Number(i.exp) * 1000 < Date.now()) return null;
+  if (ADRESSES_AUTORISEES.indexOf(email) < 0) return null;
+  const reste = Math.min(600, Math.floor(Number(i.exp) - Date.now() / 1000));
+  if (reste > 30) cache.put(cle, email, reste);
+  return email;
+}
+
+/** Appels de l'espace depuis le site : POST texte JSON {f, a, t}. */
+function apiGestion_(corps) {
+  let rep;
+  try {
+    const q = JSON.parse(corps);
+    const email = verifierJeton_(String(q.t || ''));
+    if (!email) {
+      rep = { ok: false, connexion: true, err: 'Cette adresse n\'a pas accès à l\'espace DJ.' };
+    } else {
+      const f = API_FONCTIONS[q.f];
+      if (!f) throw new Error('fonction inconnue');
+      API_OK_ = true;
+      rep = { ok: true, r: f.apply(null, Array.isArray(q.a) ? q.a : []) };
+    }
+  } catch (e) {
+    rep = { ok: false, err: String(e && e.message || e) };
+  } finally {
+    API_OK_ = false;
+  }
+  return ContentService.createTextOutput(JSON.stringify(rep)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Appelé par doGet quand il n'y a pas de demande dans l'adresse. */
