@@ -52,6 +52,15 @@ button:disabled{opacity:.6;cursor:wait}
 .done h2{font:800 32px/1.1 Syne,sans-serif;margin:0 0 10px}
 .done p{color:var(--soft)}
 .done a{color:var(--acc)}
+@media(min-width:900px){
+  .wrap{max-width:1080px}
+  .lead{max-width:560px}
+  form{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 32px;align-items:start}
+  form>fieldset{grid-column:1}
+  .side{grid-column:2;grid-row:1/span 5;position:sticky;top:24px}
+  .side .recap{margin-top:0}
+  fieldset .row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+}
 .fine{color:var(--soft);font-size:13px;text-align:center;margin-top:14px}
 </style>
 </head>
@@ -72,8 +81,8 @@ button:disabled{opacity:.6;cursor:wait}
           <option>Anniversaire</option>
           <option>Soirée d'entreprise</option>
           <option>Association / festival</option>
-          <option>Autre</option>
           <option>Mariage</option>
+          <option>Autre</option>
         </select>
       </label>
       <label id="autreBox" hidden>Précisez le type d'événement
@@ -141,6 +150,7 @@ button:disabled{opacity:.6;cursor:wait}
       <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
     </fieldset>
 
+    <div class="side">
     <section class="recap" aria-live="polite">
       <h2>Aperçu de votre demande</h2>
       <dl id="recap"></dl>
@@ -150,6 +160,7 @@ button:disabled{opacity:.6;cursor:wait}
     <button id="go" type="submit">Envoyer ma demande</button>
     <div id="msg" class="msg" hidden></div>
     <p class="fine">Votre demande n'engage à rien tant que Louise ne l'a pas confirmée.</p>
+    </div>
   </form>
 
   <div id="done" class="done" hidden>
