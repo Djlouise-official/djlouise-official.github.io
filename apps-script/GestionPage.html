@@ -217,6 +217,7 @@ function run(fn){
   if(API)return connexion.jeton().then(function(t){
     return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:fn,a:args,t:t})});
   }).then(function(r){return r.json()}).then(function(j){
+    if(j.session)connexion.garder(j.session);
     if(j.ok)return j.r;
     if(j.connexion){connexion.oublier();connexion.montrer(j.err);throw new Error(j.err)}
     throw new Error(j.err||'erreur');
@@ -230,6 +231,7 @@ var connexion=(function(){
   function lire(){try{var o=JSON.parse(localStorage.getItem(CLE)||'null');if(o&&o.exp*1000>Date.now()+60000)return o.t}catch(e){}return null}
   function ecrire(t){try{var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));localStorage.setItem(CLE,JSON.stringify({t:t,exp:p.exp}))}catch(e){}}
   function oublier(){try{localStorage.removeItem(CLE)}catch(e){}}
+  function garder(s){try{localStorage.setItem(CLE,JSON.stringify({t:s.t,exp:Math.floor(s.x/1000)}))}catch(e){}}
   function montrer(msg){
     var c=$('connexion');if(!c)return;c.hidden=false;
     $('cx-err').textContent=msg||'';
@@ -253,8 +255,8 @@ var connexion=(function(){
     if(window.google&&google.accounts&&google.accounts.id)go();else window.addEventListener('gsi-pret',go);
   }
   function jeton(){var t=lire();if(t)return Promise.resolve(t);return new Promise(function(ok){attente.push(ok);montrer()})}
-  function deconnecter(){oublier();try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()}
-  return {init:init,jeton:jeton,oublier:oublier,montrer:montrer,deconnecter:deconnecter};
+  function deconnecter(){var t=lire();if(t&&t.indexOf('s.')===0){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:'deconnexion',a:[],t:t}),keepalive:true})}catch(e){}}oublier();try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()}
+  return {init:init,jeton:jeton,oublier:oublier,garder:garder,montrer:montrer,deconnecter:deconnecter};
 })();
 
 /* ---------- Icônes ---------- */
