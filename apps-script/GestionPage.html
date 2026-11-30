@@ -106,7 +106,14 @@ input[type=date],input[type=time],input[type=tel],input[type=email]{width:100%;b
 .mail.nl{border-color:var(--acc)}
 .mail.nl .de::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:middle}
 .mail:not(.nl) .su{color:var(--soft)}
-.mailr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:stretch}
+.mailr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.coche{display:grid;place-items:center}
+.coche input{width:22px;height:22px;accent-color:var(--acc)}
+.barre{position:sticky;top:76px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.barre b{flex:1 1 100%;font-size:14px}
+.barre .btn{min-height:40px;font-size:14px;padding:0 12px;flex:1 1 auto}
+.acts{display:grid;grid-template-rows:1fr 1fr;gap:6px;width:48px}
+.acts .corb{min-height:44px}
 .corb{border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--soft);display:grid;place-items:center}
 .corb svg{width:20px;height:20px}
 .corb.sur{background:var(--ko);color:#1c0907;border-color:var(--ko)}
@@ -150,6 +157,13 @@ nav button.actif{color:var(--acc)}
 .badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--ko);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#0a0907;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw;display:none;text-align:center}
 .charge{color:var(--soft);text-align:center;padding:30px 0}
+.connexion{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 60% at 50% 0%,#1d1810 0%,var(--bg) 60%) var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px 16px;gap:6px}
+.connexion img{width:120px;height:120px;border-radius:28px;border:1.5px solid var(--acc)}
+.connexion h2{color:var(--acc);font-size:30px;margin:14px 0 0}
+.connexion p{color:var(--soft);margin:0 0 18px;max-width:320px}
+.connexion .cx-err{color:var(--ko);margin-top:14px;min-height:20px}
+#cx-bouton{min-height:44px}
+.deco{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;margin-top:20px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -173,6 +187,13 @@ nav button.actif{color:var(--acc)}
 
 <div id="sheet"><div class="voile" id="voile"></div><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+<div id="connexion" class="connexion" hidden>
+  <img src="https://djlouise-official.github.io/assets/icone-espace-dj.png" alt="">
+  <h2>Espace DJ</h2>
+  <p>Réservé à Louise. Connectez-vous avec une de vos adresses.</p>
+  <div id="cx-bouton"></div>
+  <p class="cx-err" id="cx-err"></p>
+</div>
 
 <script>
 (function(){
@@ -181,13 +202,59 @@ var SITE='https://djlouise-official.github.io/';
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-/* ---------- Appels au script (avec données de démonstration hors Google) ---------- */
-var DEMO=typeof google==='undefined'||!google.script;
+var COMPTE='louisebooking975@gmail.com'; // compte Google qui porte l'agenda et les mails
+
+/* ---------- Appels au script ----------
+   1. Dans Apps Script : google.script.run
+   2. Sur le site (window.ESPACE_API) : connexion Google puis appels au script
+   3. Sinon : données de démonstration */
+var APPS=typeof google!=='undefined'&&google.script&&google.script.run;
+var API=!APPS&&window.ESPACE_API?window.ESPACE_API:'';
+var DEMO=!APPS&&!API;
 function run(fn){
   var args=[].slice.call(arguments,1);
   if(DEMO)return new Promise(function(ok){setTimeout(function(){ok(demo(fn,args))},300)});
+  if(API)return connexion.jeton().then(function(t){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:fn,a:args,t:t})});
+  }).then(function(r){return r.json()}).then(function(j){
+    if(j.ok)return j.r;
+    if(j.connexion){connexion.oublier();connexion.montrer(j.err);throw new Error(j.err)}
+    throw new Error(j.err||'erreur');
+  });
   return new Promise(function(ok,ko){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(ko);r[fn].apply(r,args)});
 }
+
+/* ---------- Connexion Google (version site uniquement) ---------- */
+var connexion=(function(){
+  var CLE='espace_dj_jeton',attente=[];
+  function lire(){try{var o=JSON.parse(localStorage.getItem(CLE)||'null');if(o&&o.exp*1000>Date.now()+60000)return o.t}catch(e){}return null}
+  function ecrire(t){try{var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));localStorage.setItem(CLE,JSON.stringify({t:t,exp:p.exp}))}catch(e){}}
+  function oublier(){try{localStorage.removeItem(CLE)}catch(e){}}
+  function montrer(msg){
+    var c=$('connexion');if(!c)return;c.hidden=false;
+    $('cx-err').textContent=msg||'';
+    if(window.google&&google.accounts&&google.accounts.id){
+      google.accounts.id.renderButton($('cx-bouton'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',locale:'fr',width:280});
+      google.accounts.id.prompt();
+    }
+  }
+  function recu(rep){
+    ecrire(rep.credential);$('connexion').hidden=true;
+    var a=attente;attente=[];a.forEach(function(f){f(rep.credential)});
+    if(!a.length)charger();
+  }
+  function init(){
+    if(!API)return;
+    var go=function(){
+      google.accounts.id.initialize({client_id:window.ESPACE_CLIENT_ID,callback:recu,auto_select:true,cancel_on_tap_outside:false,itp_support:true});
+      if(!lire())montrer();
+    };
+    if(window.google&&google.accounts&&google.accounts.id)go();else window.addEventListener('gsi-pret',go);
+  }
+  function jeton(){var t=lire();if(t)return Promise.resolve(t);return new Promise(function(ok){attente.push(ok);montrer()})}
+  function deconnecter(){oublier();try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()}
+  return {init:init,jeton:jeton,oublier:oublier,montrer:montrer,deconnecter:deconnecter};
+})();
 
 /* ---------- Icônes ---------- */
 var I={
@@ -204,6 +271,7 @@ var I={
   inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   coeur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg>',
+  oeil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.7 3.3M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1M9.9 10a3 3 0 0 0 4.2 4.2"/></svg>',
   corb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   haut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 14l6-6 6 6"/></svg>',
   bas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 10l6 6 6-6"/></svg>',
@@ -232,7 +300,7 @@ function lieu(d){return [d.salle,d.adresse].filter(Boolean).join(', ')}
 function urlSite(h){return /^https?:/i.test(h)?h:SITE+h}
 
 /* ---------- État ---------- */
-var S={demandes:[],liens:[],mails:null,agenda:{},vue:'semaine',semaine:lundi(new Date()),mois:new Date(new Date().getFullYear(),new Date().getMonth(),1),jourSel:AUJ(),onglet:'dates',liensEdit:null};
+var S={sel:{},demandes:[],liens:[],mails:null,agenda:{},vue:'semaine',semaine:lundi(new Date()),mois:new Date(new Date().getFullYear(),new Date().getMonth(),1),jourSel:AUJ(),onglet:'dates',liensEdit:null};
 var ONGLETS=[
   {k:'dates',n:'Dates',i:I.disque},
   {k:'demandes',n:'Demandes',i:I.inbox},
@@ -333,7 +401,7 @@ function ouvrirDetail(id){
     (d.tel?'<a class="btn" target="_top" href="tel:'+esc(String(d.tel).replace(/[^\d+]/g,''))+'">📞 Appeler</a>':'')+
     (d.email?'<a class="btn" href="mailto:'+esc(d.email)+'?subject='+encodeURIComponent('DJ Louise : votre '+String(d.type||'événement').toLowerCase()+' du '+dateLongue(d.date))+'">✉️ Écrire</a>':'')+
     (l?'<a class="btn" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l)+'">📍 Itinéraire</a>':'')+
-    (d.date?'<a class="btn" href="https://calendar.google.com/calendar/r/day/'+d.date.replace(/-/g,'/')+'">📅 Agenda</a>':'')+'</div>';
+    (d.date?'<a class="btn" href="https://calendar.google.com/calendar/r/day/'+d.date.replace(/-/g,'/')+'?authuser='+COMPTE+'">📅 Agenda</a>':'')+'</div>';
   h+='<label class="champ">Mes notes (visibles par moi seule)<textarea id="note" data-id="'+esc(d.id)+'" placeholder="Ex. : acompte reçu, playlist, contact de la salle…">'+esc(d.notes||'')+'</textarea></label>'+
     '<div class="rang"><button class="btn or" id="sauverNote">Enregistrer la note</button></div><div class="etat" id="etatNote"></div>';
   if(d.statut==='acceptée'&&d.date>=AUJ())h+='<div class="rang" style="margin-top:22px"><button class="btn ko" data-annuler="'+esc(d.id)+'">Annuler cette date</button></div>';
@@ -424,7 +492,7 @@ function itemHtml(it){
   var inner='<span><span class="t">'+esc(it.titre)+'</span><span class="s">'+esc(it.h)+(it.lieu?' · '+esc(it.lieu):'')+'</span></span>';
   var cls='ev'+(it.att?' att':it.presta?'':' perso');
   if(it.dem&&it.dem.statut==='acceptée'&&it.j>=AUJ())return '<div class="mailr"><button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button><button class="corb" data-annuler="'+esc(it.dem.id)+'" aria-label="Annuler cette date" style="color:var(--ko);font-size:18px;font-weight:700">✕</button></div>';
-  return it.dem?'<button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button>':'<a class="'+cls+'" href="https://calendar.google.com/calendar/r/day/'+it.j.replace(/-/g,'/')+'">'+inner+'</a>';
+  return it.dem?'<button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button>':'<a class="'+cls+'" href="https://calendar.google.com/calendar/r/day/'+it.j.replace(/-/g,'/')+'?authuser='+COMPTE+'">'+inner+'</a>';
 }
 function rendreAgenda(){
   var auj=AUJ(),h='';
@@ -455,7 +523,7 @@ function rendreAgenda(){
     var its2=contenuJour(S.jourSel,liste);
     h+='<h2 style="text-transform:capitalize">'+esc(dateLongue(S.jourSel))+'</h2>'+(its2.length?'<div class="liste">'+its2.map(itemHtml).join('')+'</div>':'<div class="vide">Rien de prévu ce jour-là.</div>');
   }
-  h+='<div class="rang"><button class="btn or" data-ajouter="'+(S.vue==='mois'?S.jourSel:'')+'">+ Ajouter une date</button><a class="btn" href="https://calendar.google.com/calendar/r/'+(S.vue==='semaine'?'week/'+iso(S.semaine).replace(/-/g,'/'):'month/'+S.mois.getFullYear()+'/'+(S.mois.getMonth()+1)+'/1')+'">Ouvrir Google Agenda</a></div>';
+  h+='<div class="rang"><button class="btn or" data-ajouter="'+(S.vue==='mois'?S.jourSel:'')+'">+ Ajouter une date</button><a class="btn" href="https://calendar.google.com/calendar/r/'+(S.vue==='semaine'?'week/'+iso(S.semaine).replace(/-/g,'/'):'month/'+S.mois.getFullYear()+'/'+(S.mois.getMonth()+1)+'/1')+'?authuser='+COMPTE+'">Ouvrir Google Agenda</a></div>';
   $('v-agenda').innerHTML=h;
 }
 
@@ -491,16 +559,19 @@ function ajouterDate(b){
 /* ---------- Mails ---------- */
 function chargerMails(){
   $('v-mails').innerHTML='<h2>Boîte de réception</h2><div class="charge">Chargement des mails…</div>';
-  run('gestionMails').then(function(r){S.mails=r;rendreMails()}).catch(function(e){$('v-mails').innerHTML='<h2>Boîte de réception</h2><div class="vide">Impossible de charger les mails.</div>';erreur(e)});
+  run('gestionMails').then(function(r){S.mails=r;S.sel={};rendreMails()}).catch(function(e){$('v-mails').innerHTML='<h2>Boîte de réception</h2><div class="vide">Impossible de charger les mails.</div>';erreur(e)});
 }
 function nomDe(s){var m=String(s).match(/^\s*"?([^"<]+?)"?\s*</);return m?m[1]:String(s).replace(/[<>]/g,'')}
 function rendreMails(){
   var nl=S.mails.filter(function(m){return m.nonLu}).length;
   var h='<h2>Boîte de réception <small>'+(nl?nl+' non lu'+(nl>1?'s':''):'tout est lu')+'</small></h2>';
+  var ns=Object.keys(S.sel).length;
+  h+=ns?'<div class="barre"><b>'+ns+' mail'+(ns>1?'s':'')+' sélectionné'+(ns>1?'s':'')+'</b><button class="btn" data-groupe="masquer">Masquer de l\'espace</button><button class="btn ko" data-groupe="corbeille">Supprimer dans Gmail</button><button class="btn" data-groupe="tout">Tout</button><button class="btn" data-groupe="aucun">Aucun</button></div>'
+    :(S.mails.length?'<div class="rang" style="margin:0 0 10px"><button class="btn" data-groupe="tout">Tout sélectionner</button></div>':'');
   h+=S.mails.length?'<div class="liste">'+S.mails.map(function(m){
-    return '<div class="mailr"><a class="mail'+(m.nonLu?' nl':'')+'" href="https://mail.google.com/mail/u/0/#inbox/'+esc(m.id)+'"><span class="l1"><span class="de">'+esc(nomDe(m.de))+(m.nb>1?' <span class="s" style="display:inline">('+m.nb+')</span>':'')+'</span><span class="dt">'+esc(depuis(m.date))+'</span></span><span class="su">'+esc(m.sujet)+'</span><span class="ex">'+esc(m.extrait)+'</span></a><button class="corb" data-corbeille="'+esc(m.id)+'" aria-label="Supprimer ce mail">'+I.corb+'</button></div>';
+    return '<div class="mailr"><label class="coche"><input type="checkbox" data-sel="'+esc(m.id)+'"'+(S.sel[m.id]?' checked':'')+' aria-label="Sélectionner ce mail"></label><a class="mail'+(m.nonLu?' nl':'')+'" href="https://mail.google.com/mail/?authuser='+COMPTE+'#inbox/'+esc(m.id)+'"><span class="l1"><span class="de">'+esc(nomDe(m.de))+(m.nb>1?' <span class="s" style="display:inline">('+m.nb+')</span>':'')+'</span><span class="dt">'+esc(depuis(m.date))+'</span></span><span class="su">'+esc(m.sujet)+'</span><span class="ex">'+esc(m.extrait)+'</span></a><span class="acts"><button class="corb" data-masquer="'+esc(m.id)+'" aria-label="Masquer de l\'espace">'+I.oeil+'</button><button class="corb" data-corbeille="'+esc(m.id)+'" aria-label="Supprimer dans Gmail">'+I.corb+'</button></span></div>';
   }).join('')+'</div>':'<div class="vide">Boîte de réception vide.</div>';
-  h+='<p class="s" style="margin-top:12px">La corbeille envoie le mail dans la corbeille de Gmail : il reste récupérable pendant 30 jours.</p><div class="rang"><a class="btn or" href="https://mail.google.com/mail/u/0/#inbox">Ouvrir Gmail</a></div>';
+  h+='<p class="s" style="margin-top:12px">L\'œil barré cache le mail ici seulement (il reste dans Gmail). La corbeille le supprime dans Gmail (récupérable 30 jours).</p><div class="rang"><a class="btn or" href="https://mail.google.com/mail/?authuser='+COMPTE+'#inbox">Ouvrir Gmail</a></div>';
   $('v-mails').innerHTML=h;
 }
 
@@ -517,6 +588,7 @@ function rendreReseaux(){
   }).join('')+'</div>';
   h+='<div class="rang"><button class="btn" data-lien="ajouter">+ Ajouter un lien</button>'+(S.liensEdit?'<button class="btn or" data-lien="enregistrer">Enregistrer</button><button class="btn" data-lien="annuler">Annuler</button>':'')+'</div>';
   h+='<div class="rang"><a class="btn" href="'+SITE+'">Voir mon Linktree</a></div>';
+  if(API)h+='<div style="text-align:center"><button class="deco" id="deco">Se déconnecter de l\'espace</button></div>';
   $('v-reseaux').innerHTML=h;
 }
 function editLiens(){if(!S.liensEdit)S.liensEdit=JSON.parse(JSON.stringify(S.liens));return S.liensEdit}
@@ -541,14 +613,51 @@ document.addEventListener('click',function(ev){
   if(ds.onglet){fermerFeuille();montrer(ds.onglet);return}
   if('fermer' in ds){fermerFeuille();return}
   if(t.id==='ref'){charger();return}
+  if(t.id==='deco'){connexion.deconnecter();return}
   if(ds.decider){ev.stopPropagation();demanderDecision(ds.id,ds.decider);return}
   if(t.id==='confirmer'){confirmer(t);return}
   if(ds.detail){ouvrirDetail(ds.detail);return}
   if(t.id==='sauverNote'){sauverNote();return}
-  if(ds.corbeille){
-    if(!t.classList.contains('sur')){t.classList.add('sur');toast('Touchez encore la corbeille pour supprimer');setTimeout(function(){t.classList.remove('sur')},4000);return}
+  if(ds.groupe){
+    var ids=Object.keys(S.sel);
+    if(ds.groupe==='tout'){S.mails.forEach(function(m){S.sel[m.id]=1});rendreMails();return}
+    if(ds.groupe==='aucun'){S.sel={};rendreMails();return}
+    if(ds.groupe==='masquer'){
+      if(!t.classList.contains('sur')){t.classList.add('sur');t.textContent='Touchez encore pour masquer';return}
+      t.disabled=true;
+      run('gestionMailMasquer',ids).then(function(){S.mails=S.mails.filter(function(m){return !S.sel[m.id]});S.sel={};rendreMails();toast(ids.length+' mail(s) masqué(s), ils restent dans Gmail')}).catch(function(e){t.disabled=false;erreur(e)});
+      return;
+    }
+    if(ds.groupe==='corbeille'){
+      ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div><h3>⚠️ Attention</h3>'+
+        '<p><b>Vous supprimez '+ids.length+' mail'+(ids.length>1?'s':'')+' dans Gmail.</b> Veuillez confirmer.</p>'+
+        '<p class="s">Ils partiront dans la corbeille de Gmail (récupérables 30 jours).</p>'+
+        '<div class="rang"><button class="btn ko" id="confCorbG">Oui, supprimer dans Gmail</button><button class="btn" data-fermer>Annuler</button></div>');
+      return;
+    }
+  }
+  if(t.id==='confCorbG'){
+    var gids=Object.keys(S.sel);t.disabled=true;t.textContent='Un instant…';
+    run('gestionMailCorbeille',gids).then(function(){S.mails=S.mails.filter(function(m){return !S.sel[m.id]});S.sel={};fermerFeuille();rendreMails();toast(gids.length+' mail(s) supprimé(s) dans Gmail')}).catch(function(e){t.disabled=false;t.textContent='Réessayer';erreur(e)});
+    return;
+  }
+  if(ds.masquer){
+    if(!t.classList.contains('sur')){t.classList.add('sur');toast('Touchez encore pour masquer ce mail de l\'espace');setTimeout(function(){t.classList.remove('sur')},4000);return}
     t.disabled=true;
-    run('gestionMailCorbeille',ds.corbeille).then(function(){S.mails=S.mails.filter(function(m){return m.id!==ds.corbeille});rendreMails();toast('Mail mis à la corbeille')}).catch(function(e){t.disabled=false;erreur(e)});
+    run('gestionMailMasquer',ds.masquer).then(function(){S.mails=S.mails.filter(function(m){return m.id!==ds.masquer});rendreMails();toast('Mail masqué (il reste dans Gmail)')}).catch(function(e){t.disabled=false;erreur(e)});
+    return;
+  }
+  if(ds.corbeille){
+    var mm=(S.mails||[]).filter(function(m){return m.id===ds.corbeille})[0]||{};
+    ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div><h3>⚠️ Attention</h3>'+
+      '<p><b>Vous supprimez ce mail dans Gmail.</b> Veuillez confirmer.</p><p class="s">'+esc(nomDe(mm.de||''))+' · '+esc(mm.sujet||'')+'</p>'+
+      '<p class="s">Il partira dans la corbeille de Gmail (récupérable 30 jours). Pour seulement le cacher ici, utilisez plutôt l\'œil barré.</p>'+
+      '<div class="rang"><button class="btn ko" id="confCorb" data-id="'+esc(ds.corbeille)+'">Oui, supprimer dans Gmail</button><button class="btn" data-fermer>Annuler</button></div>');
+    return;
+  }
+  if(t.id==='confCorb'){
+    var cid=ds.id;t.disabled=true;t.textContent='Un instant…';
+    run('gestionMailCorbeille',cid).then(function(){S.mails=S.mails.filter(function(m){return m.id!==cid});fermerFeuille();rendreMails();toast('Mail supprimé dans Gmail')}).catch(function(e){t.disabled=false;t.textContent='Réessayer';erreur(e)});
     return;
   }
   if(ds.annuler){demanderAnnulation(ds.annuler);return}
@@ -587,6 +696,7 @@ document.addEventListener('click',function(ev){
   }
   if(t.id==='fl-sup'){editLiens().splice(Number(ds.i),1);fermerFeuille();rendreReseaux();return}
 });
+document.addEventListener('change',function(e){var c=e.target;if(c.dataset&&c.dataset.sel){if(c.checked)S.sel[c.dataset.sel]=1;else delete S.sel[c.dataset.sel];rendreMails()}});
 document.addEventListener('input',function(e){if(e.target.id==='note')e.target.dataset.modif='1'});
 $('voile').addEventListener('click',fermerFeuille);
 
@@ -595,6 +705,7 @@ var hh=new Date().getHours();
 $('bonjour').textContent=(hh<18?'Bonjour':'Bonsoir')+' Louise';
 rendreOnglets();
 $('v-dates').innerHTML='<div class="charge">Chargement…</div>';
+connexion.init();
 charger();
 
 /* ---------- Données de démonstration (aperçu hors Google uniquement) ---------- */
@@ -612,7 +723,7 @@ function demo(fn,a){
   if(fn==='gestionLiens'){demo.l=a[0];return a[0]}
   if(fn==='gestionAjouter'){var n=JSON.parse(JSON.stringify(a[0]));n.id='m'+Date.now();n.statut='acceptée';n.source='manuel';demo.d.push(n);return n.id}
   if(fn==='gestionAnnuler'){demo.d.forEach(function(d){if(d.id===a[0]){d.statut='annulée';d.annuleeLe=new Date().toISOString()}});return 'Date annulée (démo).'}
-  if(fn==='gestionMailCorbeille')return true;
+  if(fn==='gestionMailCorbeille'||fn==='gestionMailMasquer')return true;
   if(fn==='gestionSupprimer'){demo.d=demo.d.filter(function(d){return d.id!==a[0]});return true}
   if(fn==='gestionAgenda')return [
     {id:'ev1',titre:'🎧 Mariage : Camille & Hugo',j:j(12),h:'19:00 – 01:00',lieu:'Domaine des Tilleuls'},

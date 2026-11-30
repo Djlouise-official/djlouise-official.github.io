@@ -1,57 +1,750 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
+<!-- Fichier généré par outils/construire-gestion.py : modifier apps-script/GestionPage.html -->
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0907">
 <meta name="apple-mobile-web-app-title" content="Espace DJ">
 <link rel="apple-touch-icon" href="../assets/icone-espace-dj.png">
 <link rel="icon" href="../assets/icone-espace-dj.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>window.ESPACE_API='https://script.google.com/macros/s/AKfycbyuo-IokguNZmD0epo6HZo4D2hUGrD7oqYiKnBEp_Tf_irjLhxeRoZ7rB96rG4BJn0D/exec';window.ESPACE_CLIENT_ID='129452522155-l5n39rlpstc72ftapqtqeairqivl19c5.apps.googleusercontent.com';</script>
+<script src="https://accounts.google.com/gsi/client" async onload="window.dispatchEvent(new Event('gsi-pret'))"></script>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Espace DJ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a0907;--ink:#f6ecd4;--soft:#bfae86;--acc:#d9b54a;--gold2:#f1d77e;--line:rgba(217,181,74,.35)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1d1810 0%,var(--bg) 60%) var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;display:grid;place-items:center;padding:32px 16px}
-main{max-width:420px;width:100%;text-align:center}
-img{width:120px;height:120px;border-radius:50%;border:2px solid var(--acc);object-fit:cover;background:#000}
-h1{font:800 34px/1.05 Syne,"Arial Black",sans-serif;color:var(--acc);margin:18px 0 6px}
-p{color:var(--soft);margin:0 0 24px}
-a.go{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:16px;background:linear-gradient(135deg,var(--gold2),var(--acc));color:#0a0907;font-weight:700;font-size:18px;text-decoration:none}
-.aide{margin-top:28px;text-align:left;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(217,181,74,.06)}
-.aide b{color:var(--ink)}
-.aide ol{margin:8px 0 0;padding-left:20px;color:var(--soft)}
+:root{color-scheme:dark;--bg:#0a0907;--card:#15120c;--card2:#1d1910;--ink:#f6ecd4;--soft:#bfae86;--acc:#d9b54a;--gold2:#f1d77e;--line:rgba(217,181,74,.3);--row:rgba(217,181,74,.08);--ok:#5fc48a;--ko:#e07a6c;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--gold2)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px calc(96px + var(--safe-b))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 75%,rgba(10,9,7,0));padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--acc);object-fit:cover;background:#000;flex:none}
+header h1{font:800 22px/1.05 Syne,"Arial Black",sans-serif;margin:0;color:var(--acc);letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.ref{margin-left:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--row);display:grid;place-items:center;flex:none}
+.ref svg{width:20px;height:20px}
+.ref.tourne svg{animation:tr 1s linear infinite}
+@keyframes tr{to{transform:rotate(360deg)}}
+h2{font:800 20px/1.1 Syne,sans-serif;margin:22px 0 12px;color:var(--ink)}
+h2 small{font:500 14px "DM Sans",sans-serif;color:var(--soft);margin-left:6px}
+.vide{color:var(--soft);background:var(--row);border:1px dashed var(--line);border-radius:16px;padding:18px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:800 24px/1.1 Syne,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--soft)}
+.liste{display:grid;gap:10px}
+.carte{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;width:100%}
+.carte:active{transform:scale(.985)}
+.jour{width:58px;height:62px;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--acc));color:#0a0907;display:grid;place-content:center;text-align:center;line-height:1}
+.jour b{font:800 24px Syne,sans-serif}
+.jour i{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;margin-top:3px}
+.jour.attente{background:transparent;border:1.5px dashed var(--acc);color:var(--acc)}
+.jour.passe{background:var(--card2);color:var(--soft)}
+.t{font-weight:700;font-size:16.5px;display:block}
+.s{color:var(--soft);font-size:14px;display:block;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--row);border:1px solid var(--line);color:var(--acc);vertical-align:middle}
+.pill.ok{color:var(--ok);border-color:rgba(95,196,138,.45);background:rgba(95,196,138,.08)}
+.pill.ko{color:var(--ko);border-color:rgba(224,122,108,.45);background:rgba(224,122,108,.08)}
+.dem{background:var(--card);border:1px solid var(--acc);border-radius:16px;overflow:hidden}
+.dem .carte{border:0;border-radius:0;background:transparent}
+.choix{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.choix button{border:0;background:transparent;padding:14px;font-weight:700;font-size:16px}
+.choix .oui{color:var(--ok);border-right:1px solid var(--line)}
+.choix .non{color:var(--ko)}
+.choix button:disabled{opacity:.5}
+details.plus{margin-top:12px}
+details.plus summary{color:var(--soft);cursor:pointer;padding:8px 0;list-style:none}
+details.plus summary::before{content:"▸ "}
+details.plus[open] summary::before{content:"▾ "}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--row);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.btn.or{background:linear-gradient(135deg,var(--gold2),var(--acc));color:#0a0907;border-color:var(--acc)}
+.btn.ok{background:var(--ok);color:#08140d;border-color:var(--ok)}
+.btn.ko{background:var(--ko);color:#1c0907;border-color:var(--ko)}
+.rang{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rang .btn{flex:1 1 140px}
+/* Agenda */
+.mois{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
+.mois h2{margin:0;flex:1;font-size:19px}
+.mois button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--row);font-size:20px}
+.grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grille .ent{text-align:center;color:var(--soft);font-size:12px;font-weight:700;padding:4px 0}
+.case{aspect-ratio:1/1.05;border-radius:10px;border:1px solid transparent;background:var(--card);display:grid;align-content:space-between;justify-items:center;padding:6px 2px 5px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.case.hors{opacity:.28}
+.case.auj{border-color:var(--soft)}
+.case.sel{border-color:var(--acc);background:var(--card2)}
+.case.presta{background:linear-gradient(135deg,var(--gold2),var(--acc));color:#0a0907}
+.points{display:flex;gap:3px;height:6px}
+.points i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.case.presta .points i{background:#0a0907}
+.points i.att{background:transparent;border:1.5px solid var(--acc)}
+.legende{display:flex;flex-wrap:wrap;gap:14px;color:var(--soft);font-size:13px;margin:10px 0 4px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.ev{display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink);text-align:left;width:100%}
+.ev::before{content:"";border-radius:4px;background:var(--acc)}
+.ev.att::before{background:transparent;border:1.5px dashed var(--acc)}
+.vues{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:14px}
+.vues button{border:0;background:transparent;border-radius:9px;padding:9px;font-weight:700;color:var(--soft)}
+.vues button.actif{background:var(--acc);color:#0a0907}
+.jsem{border-top:1px solid var(--line);padding:8px 0 10px}
+.jsem.passe{opacity:.55}
+.jt{display:flex;align-items:center;gap:6px;text-transform:capitalize}
+.jsem .liste{margin-top:8px}
+.jt b{color:var(--acc)}
+.jsem.auj .jt{color:var(--acc)}
+.plusj{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--row);color:var(--acc);font-size:18px;line-height:1}
+.ev.perso::before{background:var(--soft);opacity:.6}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=date],input[type=time],input[type=tel],input[type=email]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;min-height:48px}
+.mois .btn{flex:none;width:auto;font-size:15px;padding:0 14px}
+/* Mails */
+.mail{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.mail .l1{display:flex;gap:8px;align-items:baseline}
+.mail .de{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .dt{color:var(--soft);font-size:13px;flex:none}
+.mail .su{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .ex{display:block;color:var(--soft);font-size:14px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mail.nl{border-color:var(--acc)}
+.mail.nl .de::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:middle}
+.mail:not(.nl) .su{color:var(--soft)}
+.mailr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.coche{display:grid;place-items:center}
+.coche input{width:22px;height:22px;accent-color:var(--acc)}
+.barre{position:sticky;top:76px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.barre b{flex:1 1 100%;font-size:14px}
+.barre .btn{min-height:40px;font-size:14px;padding:0 12px;flex:1 1 auto}
+.acts{display:grid;grid-template-rows:1fr 1fr;gap:6px;width:48px}
+.acts .corb{min-height:44px}
+.corb{border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--soft);display:grid;place-items:center}
+.corb svg{width:20px;height:20px}
+.corb.sur{background:var(--ko);color:#1c0907;border-color:var(--ko)}
+/* Réseaux */
+.reseaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.res{display:grid;justify-items:center;gap:8px;padding:16px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;text-align:center}
+.ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--acc));color:#0a0907}
+.ic svg{width:28px;height:28px}
+.lien{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.lien .ic{width:40px;height:40px;border-radius:11px}
+.lien .ic svg{width:22px;height:22px}
+.lien.cache{opacity:.5}
+.outils{display:flex;gap:4px}
+.outils button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--row);font-size:16px;display:grid;place-items:center}
+.outils svg{width:18px;height:18px}
+/* Feuille de détail */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none}
+.feuille{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92vh;overflow:auto;background:var(--bg);border-top:1px solid var(--acc);border-radius:22px 22px 0 0;padding:10px 16px calc(24px + var(--safe-b));transform:translateY(105%);transition:transform .25s ease,visibility .25s;visibility:hidden;max-width:640px;margin:0 auto;overscroll-behavior:contain}
+.ouvert .voile{display:block}
+.ouvert .feuille{transform:none;visibility:visible}
+.poignee{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.fermer{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.feuille h3{font:800 24px/1.1 Syne,sans-serif;margin:4px 48px 6px 0;color:var(--acc)}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin-top:12px}
+.bloc h4{margin:10px 0 2px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.ligne{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid rgba(217,181,74,.12)}
+.ligne:last-child{border-bottom:0}
+.ligne span{color:var(--soft);font-size:14px}
+.ligne b{font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
+textarea,input[type=text],input[type=url],select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+label.champ{display:grid;gap:6px;margin-top:12px;color:var(--soft);font-size:14px}
+.etat{font-size:13px;color:var(--soft);min-height:18px;margin-top:6px}
+/* Onglets */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,9,7,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-b))}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{border:0;background:transparent;color:var(--soft);display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:11.5px;font-weight:700;position:relative}
+nav button svg{width:24px;height:24px}
+nav button.actif{color:var(--acc)}
+.badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--ko);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#0a0907;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw;display:none;text-align:center}
+.charge{color:var(--soft);text-align:center;padding:30px 0}
+.connexion{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 60% at 50% 0%,#1d1810 0%,var(--bg) 60%) var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px 16px;gap:6px}
+.connexion img{width:120px;height:120px;border-radius:28px;border:1.5px solid var(--acc)}
+.connexion h2{color:var(--acc);font-size:30px;margin:14px 0 0}
+.connexion p{color:var(--soft);margin:0 0 18px;max-width:320px}
+.connexion .cx-err{color:var(--ko);margin-top:14px;min-height:20px}
+#cx-bouton{min-height:44px}
+.deco{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;margin-top:20px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-  <img src="../assets/logo.jpg" alt="DJ Louise">
-  <h1>Espace DJ</h1>
-  <p>Réservé à Louise, avec son compte Google booking.</p>
-  <a class="go" id="go" href="#">Ouvrir mon espace</a>
-  <div class="aide" id="aide">
-    <b>Mettre l'icône sur l'iPhone</b>
-    <ol>
-      <li>Ouvrez cette page dans <b>Safari</b>.</li>
-      <li>Touchez le bouton <b>Partager</b> (carré avec une flèche).</li>
-      <li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
-    </ol>
-  </div>
+
+<header>
+  <img class="logo" src="https://djlouise-official.github.io/assets/logo.jpg" alt="">
+  <div><h1>DJ Louise</h1><p id="bonjour">Mon espace DJ</p></div>
+  <button class="ref" id="ref" target="_self" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+</header>
+
+<main class="wrap">
+  <section id="v-dates"></section>
+  <section id="v-demandes" hidden></section>
+  <section id="v-agenda" hidden></section>
+  <section id="v-mails" hidden></section>
+  <section id="v-reseaux" hidden></section>
 </main>
+
+<nav><div class="in" id="onglets"></div></nav>
+
+<div id="sheet"><div class="voile" id="voile"></div><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<div id="connexion" class="connexion" hidden>
+  <img src="https://djlouise-official.github.io/assets/icone-espace-dj.png" alt="">
+  <h2>Espace DJ</h2>
+  <p>Réservé à Louise. Connectez-vous avec une de vos adresses.</p>
+  <div id="cx-bouton"></div>
+  <p class="cx-err" id="cx-err"></p>
+</div>
+
 <script>
-/* Adresse du déploiement « Gestion » (Apps Script, accès : Seulement moi). */
-const GESTION_URL = 'https://script.google.com/macros/s/AKfycbzuLp37GFfvq4FGraEc8sJKM_N4cTAy316OeoWwoJ_5VavYnPIfx9T8dfuu1wumhg5W/exec';
-const go = document.getElementById('go');
-if (GESTION_URL) {
-  go.href = GESTION_URL;
-  if (/[?&]go=1/.test(location.search)) location.replace(GESTION_URL);
-} else {
-  go.textContent = 'Bientôt disponible';
-  go.removeAttribute('href');
+(function(){
+'use strict';
+var SITE='https://djlouise-official.github.io/';
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+var COMPTE='louisebooking975@gmail.com'; // compte Google qui porte l'agenda et les mails
+
+/* ---------- Appels au script ----------
+   1. Dans Apps Script : google.script.run
+   2. Sur le site (window.ESPACE_API) : connexion Google puis appels au script
+   3. Sinon : données de démonstration */
+var APPS=typeof google!=='undefined'&&google.script&&google.script.run;
+var API=!APPS&&window.ESPACE_API?window.ESPACE_API:'';
+var DEMO=!APPS&&!API;
+function run(fn){
+  var args=[].slice.call(arguments,1);
+  if(DEMO)return new Promise(function(ok){setTimeout(function(){ok(demo(fn,args))},300)});
+  if(API)return connexion.jeton().then(function(t){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:fn,a:args,t:t})});
+  }).then(function(r){return r.json()}).then(function(j){
+    if(j.ok)return j.r;
+    if(j.connexion){connexion.oublier();connexion.montrer(j.err);throw new Error(j.err)}
+    throw new Error(j.err||'erreur');
+  });
+  return new Promise(function(ok,ko){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(ko);r[fn].apply(r,args)});
 }
+
+/* ---------- Connexion Google (version site uniquement) ---------- */
+var connexion=(function(){
+  var CLE='espace_dj_jeton',attente=[];
+  function lire(){try{var o=JSON.parse(localStorage.getItem(CLE)||'null');if(o&&o.exp*1000>Date.now()+60000)return o.t}catch(e){}return null}
+  function ecrire(t){try{var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));localStorage.setItem(CLE,JSON.stringify({t:t,exp:p.exp}))}catch(e){}}
+  function oublier(){try{localStorage.removeItem(CLE)}catch(e){}}
+  function montrer(msg){
+    var c=$('connexion');if(!c)return;c.hidden=false;
+    $('cx-err').textContent=msg||'';
+    if(window.google&&google.accounts&&google.accounts.id){
+      google.accounts.id.renderButton($('cx-bouton'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',locale:'fr',width:280});
+      google.accounts.id.prompt();
+    }
+  }
+  function recu(rep){
+    ecrire(rep.credential);$('connexion').hidden=true;
+    var a=attente;attente=[];a.forEach(function(f){f(rep.credential)});
+    if(!a.length)charger();
+  }
+  function init(){
+    if(!API)return;
+    var go=function(){
+      google.accounts.id.initialize({client_id:window.ESPACE_CLIENT_ID,callback:recu,auto_select:true,cancel_on_tap_outside:false,itp_support:true});
+      if(!lire())montrer();
+    };
+    if(window.google&&google.accounts&&google.accounts.id)go();else window.addEventListener('gsi-pret',go);
+  }
+  function jeton(){var t=lire();if(t)return Promise.resolve(t);return new Promise(function(ok){attente.push(ok);montrer()})}
+  function deconnecter(){oublier();try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()}
+  return {init:init,jeton:jeton,oublier:oublier,montrer:montrer,deconnecter:deconnecter};
+})();
+
+/* ---------- Icônes ---------- */
+var I={
+  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  tt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3.2a2.8 2.8 0 1 0 3 2.8z"/></svg>',
+  yt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8zM10 15V9l5.2 3z"/></svg>',
+  sc:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 10.5a4.5 4.5 0 0 0-8.3-1.9V18h8.3a3.1 3.1 0 0 0 0-6.2zM7.7 9.3h1v8.7h-1zM5.7 11h1v7h-1zM3.7 12.5h1V18h-1zM1.7 14h1v4h-1z"/></svg>',
+  fb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.6 1.6-1.6h1.6V4.3A21 21 0 0 0 14.4 4c-2.3 0-3.9 1.4-3.9 4v2.5H8v3h2.5V21z"/></svg>',
+  pf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 11.5l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>',
+  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+  lt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>',
+  disque:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  coeur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg>',
+  oeil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.7 3.3M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1M9.9 10a3 3 0 0 0 4.2 4.2"/></svg>',
+  corb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+  haut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 14l6-6 6 6"/></svg>',
+  bas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 10l6 6 6-6"/></svg>',
+  crayon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+var NOMS_ICONES={ig:'Instagram',tt:'TikTok',yt:'YouTube',sc:'SoundCloud',fb:'Facebook',pf:'Portfolio',cal:'Réservation',web:'Autre site'};
+
+/* ---------- Dates ---------- */
+var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var MOIS_C=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
+var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+function iso(dt){return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2)}
+function parse(s){var p=String(s||'').split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1)}
+function dateLongue(s){if(!s)return '';var d=parse(s);return JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear()}
+function AUJ(){return iso(new Date())}
+function heure(h){return String(h||'').replace(':','h')}
+function depuis(isoStr){
+  var d=new Date(isoStr),n=new Date(),diff=(n-d)/60000;
+  if(diff<60)return Math.max(1,Math.round(diff))+' min';
+  if(iso(d)===iso(n))return ('0'+d.getHours()).slice(-2)+'h'+('0'+d.getMinutes()).slice(-2);
+  var hier=new Date(n);hier.setDate(n.getDate()-1);
+  if(iso(d)===iso(hier))return 'hier';
+  return d.getDate()+' '+MOIS_C[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'');
+}
+function lieu(d){return [d.salle,d.adresse].filter(Boolean).join(', ')}
+function urlSite(h){return /^https?:/i.test(h)?h:SITE+h}
+
+/* ---------- État ---------- */
+var S={sel:{},demandes:[],liens:[],mails:null,agenda:{},vue:'semaine',semaine:lundi(new Date()),mois:new Date(new Date().getFullYear(),new Date().getMonth(),1),jourSel:AUJ(),onglet:'dates',liensEdit:null};
+var ONGLETS=[
+  {k:'dates',n:'Dates',i:I.disque},
+  {k:'demandes',n:'Demandes',i:I.inbox},
+  {k:'agenda',n:'Agenda',i:I.cal},
+  {k:'mails',n:'Mails',i:I.mail},
+  {k:'reseaux',n:'Réseaux',i:I.coeur}
+];
+
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2600)}
+function erreur(e){toast('Erreur : '+((e&&e.message)||e))}
+
+function charger(){
+  $('ref').classList.add('tourne');
+  return run('gestionDonnees').then(function(r){
+    S.demandes=r.demandes||[];S.liens=r.liens||[];
+    S.agenda={};S.mails=null;
+    rendreTout();
+  }).catch(erreur).then(function(){$('ref').classList.remove('tourne')});
+}
+
+function enAttente(){return S.demandes.filter(function(d){return d.statut==='en attente'}).sort(function(a,b){return a.date<b.date?-1:1})}
+function acceptees(){return S.demandes.filter(function(d){return d.statut==='acceptée'}).sort(function(a,b){return a.date<b.date?-1:1})}
+
+function rendreOnglets(){
+  var n=enAttente().length;
+  $('onglets').innerHTML=ONGLETS.map(function(o){
+    return '<button data-onglet="'+o.k+'" class="'+(S.onglet===o.k?'actif':'')+'" aria-label="'+o.n+'">'+o.i+o.n+(o.k==='demandes'&&n?'<span class="badge">'+n+'</span>':'')+'</button>';
+  }).join('');
+}
+function montrer(k){
+  S.onglet=k;
+  ONGLETS.forEach(function(o){$('v-'+o.k).hidden=o.k!==k});
+  rendreOnglets();
+  if(k==='agenda')rendreAgenda();
+  if(k==='mails'&&!S.mails)chargerMails();
+  window.scrollTo(0,0);
+}
+function rendreTout(){rendreOnglets();rendreDates();rendreDemandes();rendreReseaux();if(S.onglet==='agenda')rendreAgenda();if(S.onglet==='mails')chargerMails()}
+
+/* ---------- Cartes ---------- */
+function carte(d,cls,extra){
+  var dt=parse(d.date);
+  var sous=[lieu(d)||'Lieu à préciser',heure(d.debut)+(d.heures?' · '+d.heures+' h':'')].filter(Boolean);
+  return '<button class="carte" data-detail="'+esc(d.id)+'"><span class="jour '+(cls||'')+'"><b>'+dt.getDate()+'</b><i>'+MOIS_C[dt.getMonth()]+'</i></span>'+
+    '<span>'+(extra||'')+'<span class="t">'+esc(d.type)+(d.concernes?' · '+esc(d.concernes):'')+'</span>'+
+    sous.map(function(s){return '<span class="s">'+esc(s)+'</span>'}).join('')+
+    (cls==='attente'?'':(d.notes?'<span class="s">📝 '+esc(d.notes.split('\n')[0].slice(0,60))+'</span>':''))+'</span></button>';
+}
+
+function rendreDates(){
+  var auj=AUJ(),a=acceptees();
+  var futures=a.filter(function(d){return d.date>=auj}); // les dates passées disparaissent toutes seules
+  var att=enAttente().length;
+  var h='<div class="stats"><div class="stat"><b>'+futures.length+'</b><span>dates à venir</span></div>'+
+    '<div class="stat"><b>'+att+'</b><span>demande'+(att>1?'s':'')+' en attente</span></div>'+
+    '<div class="stat"><b>'+futures.filter(function(d){return d.date.slice(0,7)===auj.slice(0,7)}).length+'</b><span>ce mois-ci</span></div></div>';
+  if(att)h+='<div class="rang"><button class="btn or" data-onglet="demandes">Voir '+(att>1?'les '+att+' demandes':'la demande')+' en attente →</button></div>';
+  h+='<div class="mois"><h2>Prochaines dates</h2><button class="btn or" data-ajouter style="width:auto">+ Ajouter</button></div>';
+  h+=futures.length?'<div class="liste">'+futures.map(function(d){return '<div class="dem" style="border-color:var(--line)">'+carte(d)+'<div class="choix" style="grid-template-columns:1fr"><button class="non" data-annuler="'+esc(d.id)+'">✕ Annuler cette date</button></div></div>'}).join('')+'</div>':'<div class="vide">Aucune date à venir pour l\'instant. Les réservations acceptées et les dates ajoutées à la main apparaîtront ici.</div>';
+  h+='<p class="s" style="margin-top:14px">Une date réservée ailleurs (téléphone, bouche-à-oreille) ? Appuyez sur « + Ajouter » : elle s\'ajoute ici et dans Google Agenda.</p>';
+  $('v-dates').innerHTML=h;
+}
+
+function rendreDemandes(){
+  var att=enAttente();
+  var h='<h2>En attente <small>'+att.length+'</small></h2>';
+  h+=att.length?'<div class="liste">'+att.map(function(d){
+    return '<div class="dem">'+carte(d,'attente')+'<div class="choix"><button class="oui" data-decider="accepter" data-id="'+esc(d.id)+'">✓ Accepter</button><button class="non" data-decider="refuser" data-id="'+esc(d.id)+'">✕ Refuser</button></div></div>';
+  }).join('')+'</div>':'<div class="vide">Aucune demande en attente. Vous êtes à jour ✨</div>';
+  var hist=S.demandes.filter(function(d){return d.statut!=='en attente'&&(d.source!=='manuel'||d.statut==='annulée')}).sort(function(a,b){return (b.traiteLe||b.recuLe||'')<(a.traiteLe||a.recuLe||'')?-1:1});
+  if(hist.length){
+    h+='<h2>Déjà traitées <small>'+hist.length+'</small></h2><div class="liste">'+hist.map(function(d){
+      return carte(d,d.statut==='acceptée'?'':'passe','<span class="pill '+(d.statut==='acceptée'?'ok':'ko')+'" style="margin-bottom:4px">'+esc(d.statut)+'</span>');
+    }).join('')+'</div>';
+  }
+  h+='<p class="s" style="margin-top:18px">Accepter ou refuser ici fait exactement la même chose que les boutons du mail : le client reçoit son mail et, si vous acceptez, la date s\'ajoute à votre Google Agenda.</p>';
+  $('v-demandes').innerHTML=h;
+}
+
+/* ---------- Détail d'une demande ---------- */
+function ligne(k,v){return v?'<div class="ligne"><span>'+k+'</span><b>'+v+'</b></div>':''}
+function ouvrirDetail(id){
+  var d=S.demandes.filter(function(x){return x.id===id})[0];if(!d)return;
+  var pill=d.source==='manuel'&&d.statut==='acceptée'?'<span class="pill ok">ajoutée à la main</span>':d.statut==='en attente'?'<span class="pill">en attente</span>':'<span class="pill '+(d.statut==='acceptée'?'ok':'ko')+'">'+esc(d.statut)+'</span>';
+  var l=lieu(d);
+  var h='<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div>'+
+    '<h3>'+esc(d.type)+(d.concernes?' · '+esc(d.concernes):'')+'</h3><div>'+pill+' <span class="s" style="display:inline">'+esc(dateLongue(d.date))+'</span></div>';
+  if(d.statut==='en attente')h+='<div class="rang"><button class="btn ok" data-decider="accepter" data-id="'+esc(d.id)+'">✓ Accepter</button><button class="btn ko" data-decider="refuser" data-id="'+esc(d.id)+'">✕ Refuser</button></div>';
+  h+='<div class="bloc"><h4>Date et lieu</h4>'+
+    ligne('Date',esc(dateLongue(d.date)))+
+    ligne('Horaires',esc(heure(d.debut)+(d.fin?' → '+d.fin:'')+(d.heures?' ('+d.heures+' h)':'')))+
+    ligne('Salle',esc(d.salle))+ligne('Adresse',esc(d.adresse))+'</div>';
+  h+='<div class="bloc"><h4>Événement</h4>'+ligne('Type',esc(d.type))+ligne('Pour',esc(d.concernes))+ligne('Invités',esc(d.invites))+ligne('Prestation',esc(d.prestation))+'</div>';
+  h+='<div class="bloc"><h4>Client</h4>'+ligne('Nom',esc(d.nom))+ligne('Téléphone',esc(d.tel))+ligne('Email',esc(d.email))+ligne('Message',esc(d.message))+
+    ligne('Reçue le',d.recuLe?esc(new Date(d.recuLe).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})):'')+
+    ligne('Traitée le',d.traiteLe?esc(new Date(d.traiteLe).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})):'')+'</div>';
+  h+='<div class="rang">'+
+    (d.tel?'<a class="btn" target="_top" href="tel:'+esc(String(d.tel).replace(/[^\d+]/g,''))+'">📞 Appeler</a>':'')+
+    (d.email?'<a class="btn" href="mailto:'+esc(d.email)+'?subject='+encodeURIComponent('DJ Louise : votre '+String(d.type||'événement').toLowerCase()+' du '+dateLongue(d.date))+'">✉️ Écrire</a>':'')+
+    (l?'<a class="btn" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l)+'">📍 Itinéraire</a>':'')+
+    (d.date?'<a class="btn" href="https://calendar.google.com/calendar/r/day/'+d.date.replace(/-/g,'/')+'?authuser='+COMPTE+'">📅 Agenda</a>':'')+'</div>';
+  h+='<label class="champ">Mes notes (visibles par moi seule)<textarea id="note" data-id="'+esc(d.id)+'" placeholder="Ex. : acompte reçu, playlist, contact de la salle…">'+esc(d.notes||'')+'</textarea></label>'+
+    '<div class="rang"><button class="btn or" id="sauverNote">Enregistrer la note</button></div><div class="etat" id="etatNote"></div>';
+  if(d.statut==='acceptée'&&d.date>=AUJ())h+='<div class="rang" style="margin-top:22px"><button class="btn ko" data-annuler="'+esc(d.id)+'">Annuler cette date</button></div>';
+  if(d.statut==='annulée')h+='<p class="s" style="margin-top:16px">Date annulée'+(d.annuleeLe?' le '+esc(new Date(d.annuleeLe).toLocaleDateString('fr-FR',{dateStyle:'long'})):'')+(d.motifAnnulation?' : '+esc(d.motifAnnulation):'')+'</p>';
+  if(d.source==='manuel')h+='<div class="rang" style="margin-top:12px"><button class="btn" id="supprimer" data-id="'+esc(d.id)+'">Supprimer (erreur de saisie)</button></div>';
+  ouvrirFeuille(h);
+}
+function ouvrirFeuille(h){$('feuille').innerHTML=h;$('feuille').scrollTop=0;$('sheet').classList.add('ouvert');document.body.style.overflow='hidden'}
+function fermerFeuille(){
+  var n=$('note');if(n&&n.dataset.modif)sauverNote();
+  $('sheet').classList.remove('ouvert');document.body.style.overflow='';
+}
+function sauverNote(){
+  var n=$('note');if(!n)return;var id=n.dataset.id,v=n.value;
+  var e=$('etatNote');if(e)e.textContent='Enregistrement…';
+  return run('gestionNote',id,v).then(function(){
+    delete n.dataset.modif;
+    S.demandes.forEach(function(d){if(d.id===id)d.notes=v});
+    if(e)e.textContent='Note enregistrée ✓';
+    rendreDates();rendreDemandes();
+  }).catch(function(err){if(e)e.textContent='';erreur(err)});
+}
+
+/* ---------- Accepter / Refuser ---------- */
+function demanderDecision(id,action){
+  var d=S.demandes.filter(function(x){return x.id===id})[0];if(!d)return;
+  var oui=action==='accepter';
+  ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div>'+
+    '<h3>'+(oui?'Accepter':'Refuser')+' cette date ?</h3>'+
+    '<p>'+esc(d.type)+' · <b>'+esc(dateLongue(d.date))+'</b><br><span class="s">'+esc(d.nom)+(lieu(d)?' · '+esc(lieu(d)):'')+'</span></p>'+
+    '<p class="s">'+(oui?'Le client recevra un mail pour préparer le devis, et la date sera ajoutée à votre Google Agenda.':'Le client recevra un mail poli pour lui dire que vous n\'êtes pas disponible.')+'</p>'+
+    '<div class="rang"><button class="btn '+(oui?'ok':'ko')+'" id="confirmer" data-id="'+esc(id)+'" data-action="'+action+'">'+(oui?'✓ Oui, accepter':'✕ Oui, refuser')+'</button><button class="btn" data-fermer>Annuler</button></div><div class="etat" id="etatDec"></div>');
+}
+function confirmer(b){
+  b.disabled=true;b.textContent='Un instant…';
+  run('gestionDecider',b.dataset.id,b.dataset.action).then(function(m){
+    $('etatDec').textContent=m;b.remove();
+    toast(b.dataset.action==='accepter'?'Date acceptée ✓':'Demande refusée');
+    return charger();
+  }).then(function(){setTimeout(fermerFeuille,1200)}).catch(function(e){b.disabled=false;b.textContent='Réessayer';erreur(e)});
+}
+
+/* ---------- Annuler une date acceptée ---------- */
+function demanderAnnulation(id){
+  var d=S.demandes.filter(function(x){return x.id===id})[0];if(!d)return;
+  var mail=/^\S+@\S+\.\S+$/.test(d.email||'');
+  ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div>'+
+    '<h3>Annuler cette date ?</h3>'+
+    '<p>'+esc(d.type)+' · <b>'+esc(dateLongue(d.date))+'</b><br><span class="s">'+esc(d.nom||'')+(lieu(d)?' · '+esc(lieu(d)):'')+'</span></p>'+
+    '<p class="s">'+(mail?'Le client ('+esc(d.email)+') recevra un mail d\'annulation poli, et la date sera retirée de votre Google Agenda.':'Pas d\'email client enregistré : aucun mail ne sera envoyé. La date sera retirée de votre Google Agenda.')+'</p>'+
+    (mail?'<label class="champ">Petit mot à ajouter dans le mail (facultatif)<textarea id="motAnnul" style="min-height:90px" placeholder="Ex. : un imprévu familial, je peux vous recommander une collègue…"></textarea></label>':'')+
+    '<div class="rang"><button class="btn ko" id="confAnnul" data-id="'+esc(id)+'">Oui, annuler la date</button><button class="btn" data-fermer>Non, garder</button></div><div class="etat" id="etatAnnul"></div>');
+}
+function confirmerAnnulation(b){
+  b.disabled=true;b.textContent='Un instant…';
+  var mot=$('motAnnul')?$('motAnnul').value:'';
+  run('gestionAnnuler',b.dataset.id,mot).then(function(m){
+    $('etatAnnul').textContent=m;b.remove();toast('Date annulée');S.agenda={};
+    return charger();
+  }).then(function(){setTimeout(fermerFeuille,1800)}).catch(function(e){b.disabled=false;b.textContent='Réessayer';erreur(e)});
+}
+
+/* ---------- Agenda (semaine ou mois) ---------- */
+function lundi(dt){var d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function plus(dt,n){var d=new Date(dt);d.setDate(d.getDate()+n);return d}
+/* Charge les événements Google Agenda d'une période (gardés en mémoire). */
+function evenements(debut,fin){
+  var cle=iso(debut)+'_'+iso(fin),v=S.agenda[cle];
+  if(!v){
+    S.agenda[cle]='charge';
+    run('gestionAgenda',debut.toISOString(),fin.toISOString()).then(function(r){S.agenda[cle]=r;if(S.onglet==='agenda')rendreAgenda()}).catch(function(e){delete S.agenda[cle];erreur(e)});
+  }
+  return v;
+}
+/* Tout ce qui se passe un jour donné : événements de l'agenda, prestations, demandes en attente. */
+function contenuJour(k,evs){
+  var items=[],acc=acceptees().filter(function(d){return d.date===k}),lies={};
+  (evs||[]).filter(function(e){return e.j===k}).forEach(function(e){
+    var dem=acc.filter(function(d){return (d.evenementId&&d.evenementId===e.id)||(!d.evenementId&&e.titre.indexOf('🎧')===0&&e.titre.indexOf(d.type)>=0)})[0];
+    if(dem)lies[dem.id]=1;
+    items.push({presta:!!dem||e.titre.indexOf('🎧')===0,dem:dem,titre:e.titre,h:e.h||'Toute la journée',lieu:e.lieu,j:e.j});
+  });
+  acc.forEach(function(d){if(!lies[d.id])items.push({presta:true,dem:d,titre:'🎧 '+d.type+(d.concernes?' : '+d.concernes:''),h:heure(d.debut)+(d.heures?' · '+d.heures+' h':''),lieu:lieu(d),j:k})});
+  enAttente().filter(function(d){return d.date===k}).forEach(function(d){items.push({att:true,dem:d,titre:d.type+(d.concernes?' : '+d.concernes:'')+' (en attente)',h:heure(d.debut)+' · '+d.nom,lieu:lieu(d),j:k})});
+  return items;
+}
+function itemHtml(it){
+  var inner='<span><span class="t">'+esc(it.titre)+'</span><span class="s">'+esc(it.h)+(it.lieu?' · '+esc(it.lieu):'')+'</span></span>';
+  var cls='ev'+(it.att?' att':it.presta?'':' perso');
+  if(it.dem&&it.dem.statut==='acceptée'&&it.j>=AUJ())return '<div class="mailr"><button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button><button class="corb" data-annuler="'+esc(it.dem.id)+'" aria-label="Annuler cette date" style="color:var(--ko);font-size:18px;font-weight:700">✕</button></div>';
+  return it.dem?'<button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button>':'<a class="'+cls+'" href="https://calendar.google.com/calendar/r/day/'+it.j.replace(/-/g,'/')+'?authuser='+COMPTE+'">'+inner+'</a>';
+}
+function rendreAgenda(){
+  var auj=AUJ(),h='';
+  h+='<div class="vues"><button data-vue="semaine" class="'+(S.vue==='semaine'?'actif':'')+'">Semaine</button><button data-vue="mois" class="'+(S.vue==='mois'?'actif':'')+'">Mois</button></div>';
+  if(S.vue==='semaine'){
+    var deb=S.semaine,fin=plus(deb,7),dim=plus(deb,6),evs=evenements(deb,fin);
+    var titre=deb.getMonth()===dim.getMonth()?deb.getDate()+' – '+dim.getDate()+' '+MOIS[dim.getMonth()]:deb.getDate()+' '+MOIS_C[deb.getMonth()]+' – '+dim.getDate()+' '+MOIS_C[dim.getMonth()];
+    h+='<div class="mois"><button data-semaine="-1" aria-label="Semaine précédente">‹</button><h2>'+titre+'</h2><button data-semaine="1" aria-label="Semaine suivante">›</button></div>';
+    if(iso(deb)!==iso(lundi(new Date())))h+='<div class="rang" style="margin:-2px 0 10px"><button class="btn" data-semaine="0">Revenir à cette semaine</button></div>';
+    if(!Array.isArray(evs))h+='<div class="charge">Chargement de Google Agenda…</div>';
+    for(var i=0;i<7;i++){
+      var dt=plus(deb,i),k=iso(dt),its=contenuJour(k,Array.isArray(evs)?evs:[]);
+      h+='<div class="jsem'+(k===auj?' auj':'')+(k<auj?' passe':'')+'"><div class="jt"><b>'+JOURS[dt.getDay()].slice(0,3)+'.</b> '+dt.getDate()+' '+MOIS_C[dt.getMonth()]+(k===auj?' <span class="pill">aujourd\'hui</span>':'')+(its.length?'':' <span class="s" style="display:inline;margin-left:4px">· libre</span>')+'<button class="plusj" data-ajouter="'+k+'" aria-label="Ajouter une date le '+dt.getDate()+'">+</button></div>'+
+        (its.length?'<div class="liste">'+its.map(itemHtml).join('')+'</div>':'')+'</div>';
+    }
+  }else{
+    var m=S.mois,debut=lundi(m),fin2=plus(debut,42),evm=evenements(debut,fin2),liste=Array.isArray(evm)?evm:[];
+    h+='<div class="mois"><button data-mois="-1" aria-label="Mois précédent">‹</button><h2 style="text-transform:capitalize">'+MOIS[m.getMonth()]+' '+m.getFullYear()+'</h2><button data-mois="1" aria-label="Mois suivant">›</button></div>';
+    h+='<div class="grille">'+['L','M','M','J','V','S','D'].map(function(j){return '<div class="ent">'+j+'</div>'}).join('');
+    for(var x=0;x<42;x++){
+      var d2=plus(debut,x),k2=iso(d2),it2=contenuJour(k2,liste);
+      var presta=it2.some(function(t){return t.presta}),att=it2.some(function(t){return t.att}),nb=Math.min(3,it2.filter(function(t){return !t.att}).length);
+      var pts='';for(var y=0;y<nb;y++)pts+='<i></i>';if(att)pts+='<i class="att"></i>';
+      h+='<button class="case'+(d2.getMonth()!==m.getMonth()?' hors':'')+(k2===auj?' auj':'')+(k2===S.jourSel?' sel':'')+(presta?' presta':'')+'" data-jour="'+k2+'">'+d2.getDate()+'<span class="points">'+pts+'</span></button>';
+    }
+    h+='</div><div class="legende"><span><i style="background:linear-gradient(135deg,#f1d77e,#d9b54a)"></i>Prestation</span><span><i style="border:1.5px dashed #d9b54a"></i>Demande en attente</span><span><i style="background:#d9b54a;border-radius:50%;width:8px;height:8px"></i>Événement</span></div>';
+    if(!Array.isArray(evm))h+='<div class="charge">Chargement de Google Agenda…</div>';
+    var its2=contenuJour(S.jourSel,liste);
+    h+='<h2 style="text-transform:capitalize">'+esc(dateLongue(S.jourSel))+'</h2>'+(its2.length?'<div class="liste">'+its2.map(itemHtml).join('')+'</div>':'<div class="vide">Rien de prévu ce jour-là.</div>');
+  }
+  h+='<div class="rang"><button class="btn or" data-ajouter="'+(S.vue==='mois'?S.jourSel:'')+'">+ Ajouter une date</button><a class="btn" href="https://calendar.google.com/calendar/r/'+(S.vue==='semaine'?'week/'+iso(S.semaine).replace(/-/g,'/'):'month/'+S.mois.getFullYear()+'/'+(S.mois.getMonth()+1)+'/1')+'?authuser='+COMPTE+'">Ouvrir Google Agenda</a></div>';
+  $('v-agenda').innerHTML=h;
+}
+
+/* ---------- Ajouter une date réservée ailleurs ---------- */
+var TYPES=['Mariage','Anniversaire','Soirée privée','Soirée d\'entreprise','Bar / club','Festival','Baptême','Autre'];
+function formDate(jour){
+  ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div><h3>Ajouter une date</h3>'+
+    '<p class="s" style="margin:0">Pour une prestation réservée ailleurs. Elle s\'ajoute à vos dates et à Google Agenda.</p>'+
+    '<label class="champ">Type d\'événement *<select id="fd-type">'+TYPES.map(function(t){return '<option>'+esc(t)+'</option>'}).join('')+'</select></label>'+
+    '<label class="champ">Pour qui / nom de l\'événement<input type="text" id="fd-concernes" placeholder="Ex. : Camille & Hugo"></label>'+
+    '<div class="deux"><label class="champ">Date *<input type="date" id="fd-date" value="'+esc(jour||AUJ())+'"></label>'+
+    '<label class="champ">Début *<input type="time" id="fd-debut" value="20:00"></label></div>'+
+    '<div class="deux"><label class="champ">Durée (heures)<input type="text" inputmode="decimal" id="fd-heures" value="5"></label>'+
+    '<label class="champ">Invités<input type="text" inputmode="numeric" id="fd-invites"></label></div>'+
+    '<label class="champ">Salle<input type="text" id="fd-salle"></label>'+
+    '<label class="champ">Adresse / ville<input type="text" id="fd-adresse"></label>'+
+    '<label class="champ">Prestation<input type="text" id="fd-prestation" placeholder="Ex. : DJ + sono + lumières"></label>'+
+    '<label class="champ">Nom du client<input type="text" id="fd-nom"></label>'+
+    '<div class="deux"><label class="champ">Téléphone<input type="tel" id="fd-tel"></label>'+
+    '<label class="champ">Email<input type="email" id="fd-email" autocapitalize="off"></label></div>'+
+    '<label class="champ">Mes notes<textarea id="fd-notes" style="min-height:90px"></textarea></label>'+
+    '<div class="rang"><button class="btn or" id="fd-ok">Ajouter la date</button></div><div class="etat" id="etatAjout"></div>');
+}
+function ajouterDate(b){
+  var x={};['type','concernes','date','debut','heures','invites','salle','adresse','prestation','nom','tel','email','notes'].forEach(function(k){x[k]=$('fd-'+k).value});
+  if(!x.date||!x.debut){toast('Indiquez la date et l\'heure de début');return}
+  b.disabled=true;b.textContent='Ajout…';
+  run('gestionAjouter',x).then(function(){
+    toast('Date ajoutée ✓');S.agenda={};fermerFeuille();return charger();
+  }).catch(function(e){b.disabled=false;b.textContent='Ajouter la date';erreur(e)});
+}
+
+/* ---------- Mails ---------- */
+function chargerMails(){
+  $('v-mails').innerHTML='<h2>Boîte de réception</h2><div class="charge">Chargement des mails…</div>';
+  run('gestionMails').then(function(r){S.mails=r;S.sel={};rendreMails()}).catch(function(e){$('v-mails').innerHTML='<h2>Boîte de réception</h2><div class="vide">Impossible de charger les mails.</div>';erreur(e)});
+}
+function nomDe(s){var m=String(s).match(/^\s*"?([^"<]+?)"?\s*</);return m?m[1]:String(s).replace(/[<>]/g,'')}
+function rendreMails(){
+  var nl=S.mails.filter(function(m){return m.nonLu}).length;
+  var h='<h2>Boîte de réception <small>'+(nl?nl+' non lu'+(nl>1?'s':''):'tout est lu')+'</small></h2>';
+  var ns=Object.keys(S.sel).length;
+  h+=ns?'<div class="barre"><b>'+ns+' mail'+(ns>1?'s':'')+' sélectionné'+(ns>1?'s':'')+'</b><button class="btn" data-groupe="masquer">Masquer de l\'espace</button><button class="btn ko" data-groupe="corbeille">Supprimer dans Gmail</button><button class="btn" data-groupe="tout">Tout</button><button class="btn" data-groupe="aucun">Aucun</button></div>'
+    :(S.mails.length?'<div class="rang" style="margin:0 0 10px"><button class="btn" data-groupe="tout">Tout sélectionner</button></div>':'');
+  h+=S.mails.length?'<div class="liste">'+S.mails.map(function(m){
+    return '<div class="mailr"><label class="coche"><input type="checkbox" data-sel="'+esc(m.id)+'"'+(S.sel[m.id]?' checked':'')+' aria-label="Sélectionner ce mail"></label><a class="mail'+(m.nonLu?' nl':'')+'" href="https://mail.google.com/mail/?authuser='+COMPTE+'#inbox/'+esc(m.id)+'"><span class="l1"><span class="de">'+esc(nomDe(m.de))+(m.nb>1?' <span class="s" style="display:inline">('+m.nb+')</span>':'')+'</span><span class="dt">'+esc(depuis(m.date))+'</span></span><span class="su">'+esc(m.sujet)+'</span><span class="ex">'+esc(m.extrait)+'</span></a><span class="acts"><button class="corb" data-masquer="'+esc(m.id)+'" aria-label="Masquer de l\'espace">'+I.oeil+'</button><button class="corb" data-corbeille="'+esc(m.id)+'" aria-label="Supprimer dans Gmail">'+I.corb+'</button></span></div>';
+  }).join('')+'</div>':'<div class="vide">Boîte de réception vide.</div>';
+  h+='<p class="s" style="margin-top:12px">L\'œil barré cache le mail ici seulement (il reste dans Gmail). La corbeille le supprime dans Gmail (récupérable 30 jours).</p><div class="rang"><a class="btn or" href="https://mail.google.com/mail/?authuser='+COMPTE+'#inbox">Ouvrir Gmail</a></div>';
+  $('v-mails').innerHTML=h;
+}
+
+/* ---------- Réseaux et Linktree ---------- */
+function rendreReseaux(){
+  var vis=S.liens.filter(function(l){return l.v!==false});
+  var h='<h2>Mes réseaux</h2><div class="reseaux">'+vis.map(function(l){
+    return '<a class="res" href="'+esc(urlSite(l.h))+'"><span class="ic">'+(I[l.k]||I.web)+'</span>'+esc(l.n)+'</a>';
+  }).join('')+'<a class="res" href="'+SITE+'"><span class="ic">'+I.lt+'</span>Mon Linktree</a></div>';
+  var L=S.liensEdit||S.liens;
+  h+='<h2>Gérer mon Linktree</h2><p class="s" style="margin:-4px 0 12px">Modifiez, cachez ou réordonnez les liens, puis appuyez sur Enregistrer.</p><div class="liste">'+L.map(function(l,i){
+    return '<div class="lien'+(l.v===false?' cache':'')+'"><span class="ic">'+(I[l.k]||I.web)+'</span><span><span class="t">'+esc(l.n)+'</span><span class="s">'+esc(l.v===false?'Caché':l.s||l.h)+'</span></span>'+
+      '<span class="outils"><button data-lien="haut" data-i="'+i+'" aria-label="Monter"'+(i===0?' disabled':'')+'>'+I.haut+'</button><button data-lien="bas" data-i="'+i+'" aria-label="Descendre"'+(i===L.length-1?' disabled':'')+'>'+I.bas+'</button><button data-lien="modifier" data-i="'+i+'" aria-label="Modifier">'+I.crayon+'</button></span></div>';
+  }).join('')+'</div>';
+  h+='<div class="rang"><button class="btn" data-lien="ajouter">+ Ajouter un lien</button>'+(S.liensEdit?'<button class="btn or" data-lien="enregistrer">Enregistrer</button><button class="btn" data-lien="annuler">Annuler</button>':'')+'</div>';
+  h+='<div class="rang"><a class="btn" href="'+SITE+'">Voir mon Linktree</a></div>';
+  if(API)h+='<div style="text-align:center"><button class="deco" id="deco">Se déconnecter de l\'espace</button></div>';
+  $('v-reseaux').innerHTML=h;
+}
+function editLiens(){if(!S.liensEdit)S.liensEdit=JSON.parse(JSON.stringify(S.liens));return S.liensEdit}
+function formLien(i){
+  var L=editLiens(),neuf=i==null,l=neuf?{k:'web',n:'',s:'',h:'https://',v:true}:L[i];
+  ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div><h3>'+(neuf?'Nouveau lien':'Modifier le lien')+'</h3>'+
+    '<label class="champ">Nom affiché<input type="text" id="fl-n" value="'+esc(l.n)+'" maxlength="60"></label>'+
+    '<label class="champ">Petite phrase sous le nom<input type="text" id="fl-s" value="'+esc(l.s)+'" maxlength="80"></label>'+
+    '<label class="champ">Adresse (lien)<input type="url" id="fl-h" value="'+esc(l.h)+'" autocapitalize="off" autocorrect="off"></label>'+
+    '<label class="champ">Icône<select id="fl-k">'+Object.keys(NOMS_ICONES).map(function(k){return '<option value="'+k+'"'+(k===l.k?' selected':'')+'>'+NOMS_ICONES[k]+'</option>'}).join('')+'</select></label>'+
+    '<label class="champ" style="grid-template-columns:auto 1fr;align-items:center;color:var(--ink)"><input type="checkbox" id="fl-v"'+(l.v!==false?' checked':'')+' style="width:22px;height:22px"> Visible sur le Linktree</label>'+
+    '<div class="rang"><button class="btn or" id="fl-ok" data-i="'+(neuf?'':i)+'">OK</button>'+(neuf?'':'<button class="btn ko" id="fl-sup" data-i="'+i+'">Supprimer</button>')+'</div>'+
+    '<p class="s">Pensez à appuyer sur « Enregistrer » ensuite pour mettre à jour le Linktree.</p>');
+}
+
+/* ---------- Clics ---------- */
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button,a');if(!t)return;
+  if(t.tagName==='A')return;
+  ev.preventDefault();
+  var ds=t.dataset;
+  if(ds.onglet){fermerFeuille();montrer(ds.onglet);return}
+  if('fermer' in ds){fermerFeuille();return}
+  if(t.id==='ref'){charger();return}
+  if(t.id==='deco'){connexion.deconnecter();return}
+  if(ds.decider){ev.stopPropagation();demanderDecision(ds.id,ds.decider);return}
+  if(t.id==='confirmer'){confirmer(t);return}
+  if(ds.detail){ouvrirDetail(ds.detail);return}
+  if(t.id==='sauverNote'){sauverNote();return}
+  if(ds.groupe){
+    var ids=Object.keys(S.sel);
+    if(ds.groupe==='tout'){S.mails.forEach(function(m){S.sel[m.id]=1});rendreMails();return}
+    if(ds.groupe==='aucun'){S.sel={};rendreMails();return}
+    if(ds.groupe==='masquer'){
+      if(!t.classList.contains('sur')){t.classList.add('sur');t.textContent='Touchez encore pour masquer';return}
+      t.disabled=true;
+      run('gestionMailMasquer',ids).then(function(){S.mails=S.mails.filter(function(m){return !S.sel[m.id]});S.sel={};rendreMails();toast(ids.length+' mail(s) masqué(s), ils restent dans Gmail')}).catch(function(e){t.disabled=false;erreur(e)});
+      return;
+    }
+    if(ds.groupe==='corbeille'){
+      ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div><h3>⚠️ Attention</h3>'+
+        '<p><b>Vous supprimez '+ids.length+' mail'+(ids.length>1?'s':'')+' dans Gmail.</b> Veuillez confirmer.</p>'+
+        '<p class="s">Ils partiront dans la corbeille de Gmail (récupérables 30 jours).</p>'+
+        '<div class="rang"><button class="btn ko" id="confCorbG">Oui, supprimer dans Gmail</button><button class="btn" data-fermer>Annuler</button></div>');
+      return;
+    }
+  }
+  if(t.id==='confCorbG'){
+    var gids=Object.keys(S.sel);t.disabled=true;t.textContent='Un instant…';
+    run('gestionMailCorbeille',gids).then(function(){S.mails=S.mails.filter(function(m){return !S.sel[m.id]});S.sel={};fermerFeuille();rendreMails();toast(gids.length+' mail(s) supprimé(s) dans Gmail')}).catch(function(e){t.disabled=false;t.textContent='Réessayer';erreur(e)});
+    return;
+  }
+  if(ds.masquer){
+    if(!t.classList.contains('sur')){t.classList.add('sur');toast('Touchez encore pour masquer ce mail de l\'espace');setTimeout(function(){t.classList.remove('sur')},4000);return}
+    t.disabled=true;
+    run('gestionMailMasquer',ds.masquer).then(function(){S.mails=S.mails.filter(function(m){return m.id!==ds.masquer});rendreMails();toast('Mail masqué (il reste dans Gmail)')}).catch(function(e){t.disabled=false;erreur(e)});
+    return;
+  }
+  if(ds.corbeille){
+    var mm=(S.mails||[]).filter(function(m){return m.id===ds.corbeille})[0]||{};
+    ouvrirFeuille('<button class="fermer" data-fermer target="_self" aria-label="Fermer">✕</button><div class="poignee"></div><h3>⚠️ Attention</h3>'+
+      '<p><b>Vous supprimez ce mail dans Gmail.</b> Veuillez confirmer.</p><p class="s">'+esc(nomDe(mm.de||''))+' · '+esc(mm.sujet||'')+'</p>'+
+      '<p class="s">Il partira dans la corbeille de Gmail (récupérable 30 jours). Pour seulement le cacher ici, utilisez plutôt l\'œil barré.</p>'+
+      '<div class="rang"><button class="btn ko" id="confCorb" data-id="'+esc(ds.corbeille)+'">Oui, supprimer dans Gmail</button><button class="btn" data-fermer>Annuler</button></div>');
+    return;
+  }
+  if(t.id==='confCorb'){
+    var cid=ds.id;t.disabled=true;t.textContent='Un instant…';
+    run('gestionMailCorbeille',cid).then(function(){S.mails=S.mails.filter(function(m){return m.id!==cid});fermerFeuille();rendreMails();toast('Mail supprimé dans Gmail')}).catch(function(e){t.disabled=false;t.textContent='Réessayer';erreur(e)});
+    return;
+  }
+  if(ds.annuler){demanderAnnulation(ds.annuler);return}
+  if(t.id==='confAnnul'){confirmerAnnulation(t);return}
+  if('ajouter' in ds){formDate(ds.ajouter);return}
+  if(t.id==='fd-ok'){ajouterDate(t);return}
+  if(t.id==='supprimer'){
+    if(!ds.ok){ds.ok='1';t.textContent='Appuyez encore pour confirmer';return}
+    t.disabled=true;run('gestionSupprimer',ds.id).then(function(){toast('Date supprimée');S.agenda={};fermerFeuille();return charger()}).catch(erreur);return;
+  }
+  if(ds.vue){S.vue=ds.vue;rendreAgenda();return}
+  if(ds.semaine){S.semaine=ds.semaine==='0'?lundi(new Date()):plus(S.semaine,7*Number(ds.semaine));rendreAgenda();return}
+  if(ds.mois){S.mois=new Date(S.mois.getFullYear(),S.mois.getMonth()+Number(ds.mois),1);S.jourSel=iso(S.mois);if(iso(S.mois).slice(0,7)===AUJ().slice(0,7))S.jourSel=AUJ();rendreAgenda();return}
+  if(ds.jour){S.jourSel=ds.jour;var d=parse(ds.jour);if(d.getMonth()!==S.mois.getMonth())S.mois=new Date(d.getFullYear(),d.getMonth(),1);rendreAgenda();return}
+  if(ds.lien){
+    var L=editLiens(),i=Number(ds.i);
+    if(ds.lien==='haut'&&i>0){L.splice(i-1,0,L.splice(i,1)[0])}
+    else if(ds.lien==='bas'&&i<L.length-1){L.splice(i+1,0,L.splice(i,1)[0])}
+    else if(ds.lien==='modifier'){formLien(i);return}
+    else if(ds.lien==='ajouter'){formLien(null);return}
+    else if(ds.lien==='annuler'){S.liensEdit=null}
+    else if(ds.lien==='enregistrer'){
+      t.disabled=true;t.textContent='Enregistrement…';
+      run('gestionLiens',S.liensEdit).then(function(r){S.liens=r;S.liensEdit=null;rendreReseaux();toast('Linktree mis à jour ✓')}).catch(function(e){t.disabled=false;t.textContent='Enregistrer';erreur(e)});
+      return;
+    }
+    rendreReseaux();return;
+  }
+  if(t.id==='fl-ok'){
+    var h=$('fl-h').value.trim(),n=$('fl-n').value.trim();
+    if(!n){toast('Donnez un nom au lien');return}
+    if(!/^https:\/\/\S+\.\S+/i.test(h)&&!/^[a-z0-9][a-z0-9\-\/]*$/i.test(h)){toast('L\'adresse doit commencer par https://');return}
+    var L2=editLiens(),obj={k:$('fl-k').value,n:n,s:$('fl-s').value.trim(),h:h,v:$('fl-v').checked};
+    if(ds.i===''){L2.push(obj)}else{obj.book=L2[Number(ds.i)].book;L2[Number(ds.i)]=obj}
+    fermerFeuille();rendreReseaux();return;
+  }
+  if(t.id==='fl-sup'){editLiens().splice(Number(ds.i),1);fermerFeuille();rendreReseaux();return}
+});
+document.addEventListener('change',function(e){var c=e.target;if(c.dataset&&c.dataset.sel){if(c.checked)S.sel[c.dataset.sel]=1;else delete S.sel[c.dataset.sel];rendreMails()}});
+document.addEventListener('input',function(e){if(e.target.id==='note')e.target.dataset.modif='1'});
+$('voile').addEventListener('click',fermerFeuille);
+
+/* ---------- Démarrage ---------- */
+var hh=new Date().getHours();
+$('bonjour').textContent=(hh<18?'Bonjour':'Bonsoir')+' Louise';
+rendreOnglets();
+$('v-dates').innerHTML='<div class="charge">Chargement…</div>';
+connexion.init();
+charger();
+
+/* ---------- Données de démonstration (aperçu hors Google uniquement) ---------- */
+function demo(fn,a){
+  var j=function(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+  if(!demo.d){demo.d=[
+    {id:'a1',statut:'acceptée',type:'Mariage',concernes:'Camille & Hugo',invites:'120',date:j(12),debut:'19:00',heures:'6',salle:'Domaine des Tilleuls',adresse:'Route de Lyon, 69400 Villefranche',prestation:'DJ + sono + lumières',nom:'Camille Martin',email:'camille@example.com',tel:'06 12 34 56 78',message:'Ouverture de bal sur une valse.',recuLe:new Date(Date.now()-864e6).toISOString(),traiteLe:new Date(Date.now()-800e6).toISOString(),notes:'Acompte reçu le 2/11\nPlaylist à recevoir',evenementId:'ev1'},
+    {id:'a2',statut:'acceptée',type:'Anniversaire',concernes:'50 ans de Sophie',invites:'60',date:j(26),debut:'20:30',heures:'5',salle:'Salle des fêtes',adresse:'Mâcon',prestation:'DJ + sono',nom:'Paul Durand',email:'paul@example.com',tel:'07 11 22 33 44',message:'',recuLe:new Date(Date.now()-5e8).toISOString(),notes:'',evenementId:'ev2'},
+    {id:'p1',statut:'en attente',type:'Soirée privée',concernes:'Entreprise Bois & Co',invites:'80',date:j(19),debut:'21:00',heures:'4',salle:'',adresse:'Lyon 6e',prestation:'DJ seul',nom:'Julie Bernard',email:'julie@example.com',tel:'06 98 76 54 32',message:'Soirée de fin d\'année, plutôt années 80.',recuLe:new Date(Date.now()-36e5).toISOString(),notes:''},
+    {id:'r1',statut:'refusée',type:'Mariage',concernes:'Léa & Tom',invites:'150',date:j(40),debut:'18:00',heures:'7',salle:'Château de Pizay',adresse:'Morancé',prestation:'DJ + sono + lumières',nom:'Léa Petit',email:'lea@example.com',tel:'06 00 00 00 00',recuLe:new Date(Date.now()-2e9).toISOString(),traiteLe:new Date(Date.now()-1.9e9).toISOString(),notes:''}
+  ];demo.l=JSON.parse('[{"k":"ig","n":"Instagram","s":"@louise__official_","h":"https://www.instagram.com/louise__official_/"},{"k":"tt","n":"TikTok","s":"@djlouise_official","h":"https://www.tiktok.com/@djlouise_official"},{"k":"yt","n":"YouTube","s":"@djlouise1914","h":"https://www.youtube.com/@djlouise1914"},{"k":"sc","n":"SoundCloud","s":"Mixes à écouter","h":"https://on.soundcloud.com/7czRdTiLeoIwWsBEVV"},{"k":"fb","n":"Facebook","s":"Actus et événements","h":"https://www.facebook.com/share/1AKiNxeRNi/"},{"k":"pf","n":"Portfolio","s":"Presskit 2025 : bio et références","h":"portfolio/"},{"k":"cal","n":"Réserver DJ Louise","s":"Mariages, soirées, événements","h":"booking/","book":true}]')}
+  if(fn==='gestionDonnees')return {demandes:JSON.parse(JSON.stringify(demo.d)),liens:demo.l};
+  if(fn==='gestionNote'){demo.d.forEach(function(d){if(d.id===a[0])d.notes=a[1]});return true}
+  if(fn==='gestionDecider'){demo.d.forEach(function(d){if(d.id===a[0]){d.statut=a[1]==='accepter'?'acceptée':'refusée';d.traiteLe=new Date().toISOString()}});return a[1]==='accepter'?'✅ Réservation acceptée (démo).':'❌ Réservation refusée (démo).'}
+  if(fn==='gestionLiens'){demo.l=a[0];return a[0]}
+  if(fn==='gestionAjouter'){var n=JSON.parse(JSON.stringify(a[0]));n.id='m'+Date.now();n.statut='acceptée';n.source='manuel';demo.d.push(n);return n.id}
+  if(fn==='gestionAnnuler'){demo.d.forEach(function(d){if(d.id===a[0]){d.statut='annulée';d.annuleeLe=new Date().toISOString()}});return 'Date annulée (démo).'}
+  if(fn==='gestionMailCorbeille'||fn==='gestionMailMasquer')return true;
+  if(fn==='gestionSupprimer'){demo.d=demo.d.filter(function(d){return d.id!==a[0]});return true}
+  if(fn==='gestionAgenda')return [
+    {id:'ev1',titre:'🎧 Mariage : Camille & Hugo',j:j(12),h:'19:00 – 01:00',lieu:'Domaine des Tilleuls'},
+    {id:'ev2',titre:'🎧 Anniversaire : 50 ans de Sophie',j:j(26),h:'20:30 – 01:30',lieu:'Mâcon'},
+    {id:'x1',titre:'Dentiste',j:j(3),h:'10:00 – 10:30',lieu:''},
+    {id:'x2',titre:'Repérage salle',j:j(10),h:'',lieu:'Villefranche'}];
+  if(fn==='gestionMails')return [
+    {id:'m1',sujet:'🎧 Demande de réservation : Soirée privée',de:'"Réservations DJ Louise" <louisebooking975@gmail.com>',date:new Date(Date.now()-36e5).toISOString(),extrait:'Nouvelle demande de réservation · Soirée privée · Entreprise Bois & Co…',nonLu:true,nb:1},
+    {id:'m2',sujet:'Re: Mariage Camille & Hugo',de:'Camille Martin <camille@example.com>',date:new Date(Date.now()-9e7).toISOString(),extrait:'Bonjour Louise, voici le déroulé de la soirée et nos musiques préférées…',nonLu:false,nb:3},
+    {id:'m3',sujet:'Votre facture SoundCloud',de:'SoundCloud <no-reply@soundcloud.com>',date:new Date(Date.now()-3e8).toISOString(),extrait:'Merci pour votre abonnement.',nonLu:false,nb:1}];
+}
+})();
 </script>
 </body>
 </html>

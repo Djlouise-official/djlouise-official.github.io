@@ -15,6 +15,7 @@ const NOM_DJ = 'DJ Louise';
 /* ---------- Réception d'une demande depuis le site ---------- */
 
 function doPost(e) {
+  if (e && e.postData && e.postData.type === 'text/plain') return apiGestion_(e.postData.contents); // espace DJ (Gestion.gs)
   const p = (e && e.parameter) || {};
   if (p.site) return texte('ok'); // piège à robots
   const champs = ['type', 'concernes', 'invites', 'date', 'debut', 'heures', 'adresse', 'prestation', 'nom', 'email', 'tel'];
@@ -174,6 +175,7 @@ function autoriser() {
   CalendarApp.getDefaultCalendar().getName();
   MailApp.getRemainingDailyQuota();
   GmailApp.getInboxUnreadCount(); // aperçu des mails dans l'espace de gestion
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { muteHttpExceptions: true }); // vérification des connexions
 }
 
 function lire(id) {
