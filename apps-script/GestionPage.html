@@ -234,6 +234,7 @@ var connexion=(function(){
     var c=$('connexion');if(!c)return;c.hidden=false;
     $('cx-err').textContent=msg||'';
     if(window.google&&google.accounts&&google.accounts.id){
+      $('cx-bouton').innerHTML='';
       google.accounts.id.renderButton($('cx-bouton'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',locale:'fr',width:280});
       google.accounts.id.prompt();
     }
