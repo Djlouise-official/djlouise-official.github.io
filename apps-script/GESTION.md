@@ -7,7 +7,7 @@ On l'ajoute au script de réservation qui existe déjà, pour qu'il voie les mê
 
 ## 1. Ouvrir le script existant
 1. Allez sur **https://script.google.com**.
-2. Cliquez sur le projet **Réservations DJ Louise**.
+2. Cliquez sur le projet **Projet sans titre** (c'est le script de réservation : on y voit `function doPost` et `LOUISE_EMAIL`).
 
 ## 2. Mettre à jour le fichier `Code.gs`
 1. À gauche, cliquez sur **Code.gs**.
@@ -27,7 +27,7 @@ On l'ajoute au script de réservation qui existe déjà, pour qu'il voie les mê
 
 ## 5. Autoriser les mails (nouvelle permission)
 1. En haut, dans la liste des fonctions, choisissez **autoriser**, puis **Exécuter**.
-2. **Examiner les autorisations** → compte de Louise → **Paramètres avancés** → **Accéder à Réservations DJ Louise (non sécurisé)** → **Autoriser**.
+2. **Examiner les autorisations** → compte de Louise → **Paramètres avancés** → **Accéder à Projet sans titre (non sécurisé)** → **Autoriser**.
    (Google demande maintenant aussi de lire Gmail : c'est pour l'aperçu des mails.)
 
 ## 6. Créer le déploiement privé « Gestion »
