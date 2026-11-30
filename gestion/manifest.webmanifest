@@ -1,0 +1,21 @@
+{
+  "name": "Espace DJ Louise",
+  "short_name": "Espace DJ",
+  "start_url": "./?go=1",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0a0907",
+  "theme_color": "#0a0907",
+  "icons": [
+    {
+      "src": "../assets/icone-espace-dj.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "../assets/icone-espace-dj-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -59,6 +59,10 @@ function doPost(e) {
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (!p.id) {
+    const g = routeGestion_(p); // espace de gestion privé (Gestion.gs)
+    if (g) return g;
+  }
   const d = lire(p.id);
   if (!d || d.jeton !== p.t) return page('Lien invalide', 'Cette demande est introuvable.');
   if (d.statut !== 'en attente') return page('Déjà traitée', `Cette demande a déjà été <b>${esc(d.statut)}</b>.`);
@@ -112,6 +116,7 @@ function decider(id, jeton, action) {
           ].filter(Boolean).join('\n'),
         });
       ev.addPopupReminder(24 * 60);
+      d.evenementId = ev.getId();
       MailApp.sendEmail({
         to: d.email,
         replyTo: LOUISE_EMAIL,
@@ -168,6 +173,7 @@ function decider(id, jeton, action) {
 function autoriser() {
   CalendarApp.getDefaultCalendar().getName();
   MailApp.getRemainingDailyQuota();
+  GmailApp.getInboxUnreadCount(); // aperçu des mails dans l'espace de gestion
 }
 
 function lire(id) {

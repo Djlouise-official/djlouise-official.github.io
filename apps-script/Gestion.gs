@@ -1,0 +1,268 @@
+/**
+ * Espace de gestion DJ Louise (privé).
+ * Même projet Apps Script que les réservations, pour partager les demandes.
+ *
+ * Accès : uniquement le compte Google de Louise.
+ *  - Le déploiement « Gestion » est réglé sur « Qui peut accéder : Seulement moi ».
+ *  - En plus, chaque fonction vérifie que la personne connectée est bien Louise.
+ */
+
+const SITE = 'https://djlouise-official.github.io/';
+
+/* Liens du Linktree par défaut (les mêmes que sur le site). */
+const LIENS_DEFAUT = [
+  { k: 'ig', n: 'Instagram', s: '@louise__official_', h: 'https://www.instagram.com/louise__official_/', v: true },
+  { k: 'tt', n: 'TikTok', s: '@djlouise_official', h: 'https://www.tiktok.com/@djlouise_official', v: true },
+  { k: 'yt', n: 'YouTube', s: '@djlouise1914', h: 'https://www.youtube.com/@djlouise1914', v: true },
+  { k: 'sc', n: 'SoundCloud', s: 'Mixes à écouter', h: 'https://on.soundcloud.com/7czRdTiLeoIwWsBEVV', v: true },
+  { k: 'fb', n: 'Facebook', s: 'Actus et événements', h: 'https://www.facebook.com/share/1AKiNxeRNi/', v: true },
+  { k: 'pf', n: 'Portfolio', s: 'Presskit 2025 : bio et références', h: 'portfolio/', v: true },
+  { k: 'cal', n: 'Réserver DJ Louise', s: 'Mariages, soirées, événements', h: 'booking/', v: true, book: true },
+];
+const ICONES = ['ig', 'tt', 'yt', 'sc', 'fb', 'pf', 'cal', 'web'];
+
+/* ---------- Accès ---------- */
+
+function estLouise_() {
+  return String(Session.getActiveUser().getEmail() || '').toLowerCase() === LOUISE_EMAIL;
+}
+
+function verifier_() {
+  if (!estLouise_()) throw new Error('Accès réservé à DJ Louise.');
+}
+
+/** Appelé par doGet quand il n'y a pas de demande dans l'adresse. */
+function routeGestion_(p) {
+  if (p.app === 'liens') return liensPublics_();
+  if (estLouise_()) {
+    return HtmlService.createHtmlOutputFromFile('GestionPage')
+      .setTitle('DJ Louise · Gestion')
+      .addMetaTag('viewport', 'width=device-width,initial-scale=1,viewport-fit=cover')
+      .setFaviconUrl(SITE + 'assets/icone-espace-dj.png');
+  }
+  if (p.app === 'gestion') return page('Accès réservé', 'Cet espace est réservé à DJ Louise. Connectez-vous avec son compte Google.');
+  return null; // laisse doGet afficher « Lien invalide »
+}
+
+/* ---------- Demandes et notes ---------- */
+
+function gestionDonnees() {
+  verifier_();
+  const props = PropertiesService.getScriptProperties().getProperties();
+  const demandes = [];
+  Object.keys(props).forEach(k => {
+    if (k.indexOf('demande_') !== 0) return;
+    try {
+      const d = JSON.parse(props[k]);
+      d.id = k.slice(8);
+      d.notes = props['note_' + d.id] || '';
+      delete d.jeton;
+      demandes.push(d);
+    } catch (e) { /* demande illisible : ignorée */ }
+  });
+  return { demandes: demandes, liens: lireLiens_(), linktree: SITE };
+}
+
+/** Accepter / Refuser depuis l'espace : exactement comme les boutons du mail. */
+function gestionDecider(id, action) {
+  verifier_();
+  if (action !== 'accepter' && action !== 'refuser') throw new Error('action inconnue');
+  const d = lire(id);
+  if (!d) throw new Error('Demande introuvable.');
+  return decider(id, d.jeton, action);
+}
+
+function gestionNote(id, note) {
+  verifier_();
+  if (!lire(id)) throw new Error('Demande introuvable.');
+  const p = PropertiesService.getScriptProperties();
+  const t = String(note || '').slice(0, 8000);
+  if (t) p.setProperty('note_' + id, t); else p.deleteProperty('note_' + id);
+  return true;
+}
+
+/* ---------- Dates ajoutées à la main (réservées ailleurs) ---------- */
+
+function gestionAjouter(x) {
+  verifier_();
+  x = x || {};
+  const t = (k, n) => String(x[k] || '').trim().slice(0, n || 500);
+  const d = {
+    type: t('type', 60), concernes: t('concernes', 120), invites: t('invites', 20),
+    date: t('date', 10), debut: t('debut', 5), heures: t('heures', 5), fin: '',
+    salle: t('salle', 200), adresse: t('adresse', 300), prestation: t('prestation', 200),
+    nom: t('nom', 120), email: t('email', 200), tel: t('tel', 40), message: '',
+  };
+  if (!d.type) throw new Error('Indiquez le type d\'événement.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error('Indiquez la date.');
+  if (!/^\d{2}:\d{2}$/.test(d.debut)) throw new Error('Indiquez l\'heure de début.');
+  const h = Number(String(d.heures).replace(',', '.'));
+  d.heures = String(h > 0 && h <= 24 ? h : 4);
+
+  const debut = dateHeure(d.date, d.debut);
+  const fin = new Date(debut.getTime() + Number(d.heures) * 3600 * 1000);
+  const ev = CalendarApp.getDefaultCalendar().createEvent(
+    `🎧 ${d.type}${d.concernes ? ' : ' + d.concernes : ''}`, debut, fin, {
+      location: [d.salle, d.adresse].filter(Boolean).join(', '),
+      description: [d.nom && `Client : ${d.nom}`, d.tel && `Tél : ${d.tel}`, d.email && `Email : ${d.email}`,
+        d.prestation && `Prestation : ${d.prestation}`, 'Ajouté depuis l\'espace DJ'].filter(Boolean).join('\n'),
+    });
+  ev.addPopupReminder(24 * 60);
+
+  d.statut = 'acceptée';
+  d.source = 'manuel';
+  d.recuLe = d.traiteLe = new Date().toISOString();
+  d.jeton = Utilities.getUuid().replace(/-/g, '');
+  d.evenementId = ev.getId();
+  const id = Utilities.getUuid();
+  const p = PropertiesService.getScriptProperties();
+  p.setProperty('demande_' + id, JSON.stringify(d));
+  const note = String(x.notes || '').slice(0, 8000);
+  if (note) p.setProperty('note_' + id, note);
+  return id;
+}
+
+/** Annule une date acceptée : retire l'événement de l'agenda et prévient le client par mail. */
+function gestionAnnuler(id, mot) {
+  verifier_();
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(10000);
+  try {
+    const d = lire(id);
+    if (!d) throw new Error('Date introuvable.');
+    if (d.statut !== 'acceptée') return 'Cette date est déjà ' + d.statut + '.';
+    if (d.evenementId) {
+      try { const ev = CalendarApp.getDefaultCalendar().getEventById(d.evenementId); if (ev) ev.deleteEvent(); } catch (e) { /* déjà supprimé */ }
+    }
+    const message = String(mot || '').trim().slice(0, 2000);
+    let mailEnvoye = false;
+    if (/^\S+@\S+\.\S+$/.test(d.email || '')) {
+      MailApp.sendEmail({
+        to: d.email,
+        replyTo: LOUISE_EMAIL,
+        name: NOM_DJ,
+        subject: `${NOM_DJ} : annulation de votre ${String(d.type || 'événement').toLowerCase()} du ${dateFr(d.date)}`,
+        htmlBody: `
+          <div style="font-family:Arial,sans-serif;max-width:560px;line-height:1.5">
+            <p>Bonjour ${esc(d.nom)},</p>
+            <p>Je suis vraiment désolée, mais je ne pourrai finalement pas assurer votre ${esc(String(d.type || 'événement').toLowerCase())} du <b>${esc(dateFr(d.date))}</b>.</p>
+            ${message ? `<p>${esc(message).replace(/\n/g, '<br>')}</p>` : ''}
+            <p>Je vous prie de m'excuser pour ce changement. N'hésitez pas à répondre à ce mail si vous avez la moindre question.</p>
+            <p>Bien à vous,<br>Louise<br>${NOM_DJ}</p>
+          </div>`,
+      });
+      mailEnvoye = true;
+    }
+    d.statut = 'annulée';
+    d.annuleeLe = new Date().toISOString();
+    if (message) d.motifAnnulation = message;
+    PropertiesService.getScriptProperties().setProperty('demande_' + id, JSON.stringify(d));
+    return mailEnvoye
+      ? 'Date annulée. Le client a reçu un mail d\'annulation et l\'événement est retiré de votre agenda.'
+      : 'Date annulée et retirée de votre agenda (pas d\'email client, aucun mail envoyé).';
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+/** Supprime une date ajoutée à la main (et son événement dans l'agenda). */
+function gestionSupprimer(id) {
+  verifier_();
+  const d = lire(id);
+  if (!d || d.source !== 'manuel') throw new Error('Seules les dates ajoutées à la main peuvent être supprimées.');
+  if (d.evenementId) {
+    try { const ev = CalendarApp.getDefaultCalendar().getEventById(d.evenementId); if (ev) ev.deleteEvent(); } catch (e) { /* déjà supprimé */ }
+  }
+  const p = PropertiesService.getScriptProperties();
+  p.deleteProperty('demande_' + id);
+  p.deleteProperty('note_' + id);
+  return true;
+}
+
+/* ---------- Agenda Google ---------- */
+
+function gestionAgenda(debutIso, finIso) {
+  verifier_();
+  const tz = Session.getScriptTimeZone();
+  const f = (dt, m) => Utilities.formatDate(dt, tz, m);
+  return CalendarApp.getDefaultCalendar()
+    .getEvents(new Date(debutIso), new Date(finIso))
+    .slice(0, 400)
+    .map(ev => {
+      const jour = ev.isAllDayEvent();
+      const deb = jour ? ev.getAllDayStartDate() : ev.getStartTime();
+      return {
+        id: ev.getId(),
+        titre: ev.getTitle() || '(sans titre)',
+        j: f(deb, 'yyyy-MM-dd'),
+        h: jour ? '' : f(deb, 'HH:mm') + ' – ' + f(ev.getEndTime(), 'HH:mm'),
+        lieu: ev.getLocation() || '',
+      };
+    });
+}
+
+/* ---------- Aperçu des mails ---------- */
+
+function gestionMails() {
+  verifier_();
+  return GmailApp.getInboxThreads(0, 20).map(t => {
+    const ms = t.getMessages();
+    const m = ms[ms.length - 1];
+    return {
+      id: t.getId(),
+      sujet: t.getFirstMessageSubject() || '(sans objet)',
+      de: m.getFrom(),
+      date: m.getDate().toISOString(),
+      extrait: m.getPlainBody().replace(/\s+/g, ' ').trim().slice(0, 180),
+      nonLu: t.isUnread(),
+      nb: ms.length,
+    };
+  });
+}
+
+/** Met un mail à la corbeille (récupérable 30 jours dans Gmail). */
+function gestionMailCorbeille(id) {
+  verifier_();
+  const t = GmailApp.getThreadById(String(id || ''));
+  if (!t) throw new Error('Mail introuvable.');
+  t.moveToTrash();
+  return true;
+}
+
+/* ---------- Liens du Linktree ---------- */
+
+function lireLiens_() {
+  const s = PropertiesService.getScriptProperties().getProperty('liens');
+  try { return s ? JSON.parse(s) : LIENS_DEFAUT; } catch (e) { return LIENS_DEFAUT; }
+}
+
+function gestionLiens(liens) {
+  verifier_();
+  if (!Array.isArray(liens) || liens.length > 20) throw new Error('Liste de liens invalide.');
+  const propres = liens.map(l => {
+    const h = String(l.h || '').trim();
+    if (!/^https:\/\/\S+$/i.test(h) && !/^[a-z0-9][a-z0-9\-\/]*$/i.test(h)) {
+      throw new Error('Adresse invalide pour « ' + (l.n || '?') + ' » : elle doit commencer par https://');
+    }
+    const n = String(l.n || '').trim().slice(0, 60);
+    if (!n) throw new Error('Chaque lien doit avoir un nom.');
+    return {
+      k: ICONES.indexOf(l.k) >= 0 ? l.k : 'web',
+      n: n,
+      s: String(l.s || '').trim().slice(0, 80),
+      h: h.slice(0, 500),
+      v: l.v !== false,
+      book: !!l.book,
+    };
+  });
+  PropertiesService.getScriptProperties().setProperty('liens', JSON.stringify(propres));
+  return propres;
+}
+
+/** Lu par le Linktree (public) : uniquement les liens visibles. */
+function liensPublics_() {
+  const visibles = lireLiens_().filter(l => l.v !== false)
+    .map(l => ({ k: l.k, n: l.n, s: l.s, h: l.h, book: !!l.book }));
+  return ContentService.createTextOutput(JSON.stringify(visibles))
+    .setMimeType(ContentService.MimeType.JSON);
+}
