@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="DJ Louise : Instagram, TikTok, YouTube, SoundCloud, Facebook et réservations.">
+<meta name="theme-color" content="#0a0907">
 <title>DJ Louise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,37 +12,36 @@
 /* VOICE occasion: a club flyer you carry in your pocket
    IDEA a 12-inch record sleeve: the vinyl is the portrait, links are tracks on the B-side
    PICTURE a spinning vinyl with Louise's label at its centre (photo slot later)
-   COLOUR electric blue ground, pale pink ink, acid yellow accent
+   COLOUR black ground, warm ivory ink, gold accent (Louise's colours)
    TYPE Syne 800 + DM Sans
    LAYOUT one centred column (phone first): record, name, track list of links */
-:root{color-scheme:light dark;--bg:light-dark(#1f3bff,#0d1a8c);--ink:#ffe3ef;--soft:light-dark(#c9d2ff,#aab6ff);--acc:#e9ff5c;--row:light-dark(rgba(255,255,255,.12),rgba(255,255,255,.08));--rowh:light-dark(rgba(255,255,255,.22),rgba(255,255,255,.16));--vinyl:#0b0b12}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0a0907;--ink:#f6ecd4;--soft:#bfae86;--acc:#d9b54a;--gold2:#f1d77e;--row:rgba(217,181,74,.08);--rowh:rgba(217,181,74,.16);--line:rgba(217,181,74,.35)}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,#1d1810 0%,var(--bg) 60%) var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
 .wrap{max-width:520px;margin:0 auto;padding-block:clamp(32px,6vw,64px) 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .disc{position:relative;width:min(240px,62vw);aspect-ratio:1;margin:0 auto 22px}
 .disc svg{width:100%;height:100%;display:block}
 .spin{transform-origin:50% 50%;animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-h1{font:800 clamp(44px,12vw,64px)/1.02 Syne,"Arial Black",sans-serif;letter-spacing:-.02em;margin:0;text-align:center}
+h1{color:var(--acc);font:800 clamp(44px,12vw,64px)/1.02 Syne,"Arial Black",sans-serif;letter-spacing:-.02em;margin:0;text-align:center}
 .tag{color:var(--soft);text-align:center;margin:8px 0 28px;font-size:17px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-a.link{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 16px 12px 12px;min-height:64px;border-radius:16px;background:var(--row);color:var(--ink);text-decoration:none;transition:background .15s,transform .15s}
-a.link:hover{background:var(--rowh)}
+a.link{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 16px 12px 12px;min-height:64px;border-radius:16px;background:var(--row);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background .15s,transform .15s}
+a.link:hover{background:var(--rowh);border-color:var(--acc)}
 a.link:active{transform:scale(.98)}
 a.link:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--acc));color:#0a0907}
 .ic svg{width:24px;height:24px}
 .nm{font-weight:700;font-size:17px;display:block}
 .sub{color:var(--soft);font-size:14px;display:block;overflow-wrap:anywhere}
 .arr{font-size:20px;opacity:.7}
-a.book{background:var(--acc);color:#10124a;margin-top:6px}
-a.book:hover{background:#f3ffa0}
-a.book .ic{background:#10124a;color:var(--acc)}
-a.book .sub{color:#3a3d7a}
-.pill{font-size:13px;font-weight:700;background:#10124a;color:var(--acc);padding:4px 10px;border-radius:99px;white-space:nowrap}
+a.book{background:linear-gradient(135deg,var(--gold2),var(--acc));border-color:var(--acc);color:#0a0907;margin-top:6px}
+a.book:hover{background:linear-gradient(135deg,#f7e39b,#e2c060)}
+a.book .ic{background:#0a0907;color:var(--acc)}
+a.book .sub{color:#4a3c14}
+.pill{font-size:13px;font-weight:700;background:#0a0907;color:var(--acc);padding:4px 10px;border-radius:99px;white-space:nowrap}
 .note{text-align:center;color:var(--soft);font-size:13px;margin-top:28px}
 </style>
 </head>
@@ -51,19 +51,19 @@ a.book .sub{color:#3a3d7a}
   <div class="disc" aria-hidden="true">
     <svg viewBox="0 0 200 200">
       <defs>
-        <radialGradient id="sh" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#3a3a4a"/><stop offset="1" stop-color="#0b0b12"/></radialGradient>
+        <radialGradient id="sh" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#2e2a22"/><stop offset="1" stop-color="#050504"/></radialGradient>
         <clipPath id="lab"><circle cx="100" cy="100" r="34"/></clipPath>
       </defs>
       <ellipse cx="104" cy="196" rx="70" ry="4" fill="#000" opacity=".25"/>
       <g class="spin">
-        <circle cx="100" cy="100" r="96" fill="url(#sh)"/>
-        <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".07"></g>
+        <circle cx="100" cy="100" r="96" fill="url(#sh)" stroke="#d9b54a" stroke-opacity=".5"/>
+        <g id="grooves" fill="none" stroke="#d9b54a" stroke-opacity=".12"></g>
         <path d="M100 4 A96 96 0 0 1 184 56" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none"/>
         <g clip-path="url(#lab)">
-          <rect x="60" y="60" width="80" height="80" fill="#e9ff5c"/>
-          <rect x="60" y="100" width="80" height="40" fill="#ffe3ef"/>
-          <text x="100" y="97" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#10124a">DJ</text>
-          <text x="100" y="116" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="12" fill="#1f3bff">LOUISE</text>
+          <rect x="60" y="60" width="80" height="80" fill="#d9b54a"/>
+          <rect x="60" y="100" width="80" height="40" fill="#f1d77e"/>
+          <text x="100" y="97" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#0a0907">DJ</text>
+          <text x="100" y="116" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="12" fill="#0a0907">LOUISE</text>
         </g>
         <circle cx="100" cy="100" r="3" fill="#0b0b12"/>
       </g>
