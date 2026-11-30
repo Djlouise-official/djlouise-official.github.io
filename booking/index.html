@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#1f3bff,#0d1a8c);--ink:#ffe3ef;--soft:light-dark(#c9d2ff,#aab6ff);--acc:#e9ff5c;--row:light-dark(rgba(255,255,255,.12),rgba(255,255,255,.08));--line:rgba(255,255,255,.28);--dark:#10124a;--err:#ffb3c7}
+:root{color-scheme:dark;--bg:#0c0b0a;--ink:#f5ecd9;--soft:#b5a98f;--acc:#d4af37;--row:rgba(212,175,55,.08);--line:rgba(212,175,55,.4);--dark:#17130a;--err:#f2a19a}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -26,7 +26,7 @@ label{display:grid;gap:6px;font-weight:700;font-size:15px}
 label small{font-weight:400;color:var(--soft)}
 input,select,textarea{font:inherit;font-weight:400;color:var(--dark);background:#fff;border:2px solid transparent;border-radius:12px;padding:12px;width:100%;min-height:48px}
 textarea{min-height:110px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(233,255,92,.35)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(212,175,55,.35)}
 input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{display:block;font-weight:500}
@@ -37,11 +37,11 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err)}
 .recap{background:var(--ink);color:var(--dark);border-radius:18px;padding:18px 16px;margin:20px 0 16px}
 .recap h2{font:800 20px/1.1 Syne,sans-serif;margin:0 0 12px}
 .recap dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
-.recap dt{color:#4a4d8a}
+.recap dt{color:#7a6a45}
 .recap dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.recap p{margin:12px 0 0;font-size:14px;color:#4a4d8a}
+.recap p{margin:12px 0 0;font-size:14px;color:#7a6a45}
 button{font:800 18px/1 Syne,sans-serif;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--acc);color:var(--dark);cursor:pointer;transition:transform .15s,background .15s}
-button:hover{background:#f3ffa0}
+button:hover{background:#e6c65a}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.6;cursor:wait}
 .msg{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:500}
