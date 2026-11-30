@@ -205,7 +205,8 @@ function gestionAgenda(debutIso, finIso) {
 
 function gestionMails() {
   verifier_();
-  return GmailApp.getInboxThreads(0, 20).map(t => {
+  const masques = lireMasques_();
+  return GmailApp.getInboxThreads(0, 40).filter(t => masques.indexOf(t.getId()) < 0).slice(0, 20).map(t => {
     const ms = t.getMessages();
     const m = ms[ms.length - 1];
     return {
@@ -218,6 +219,19 @@ function gestionMails() {
       nb: ms.length,
     };
   });
+}
+
+function lireMasques_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('mails_masques') || '[]'); } catch (e) { return []; }
+}
+
+/** Cache un mail dans l'espace seulement (il reste dans Gmail). */
+function gestionMailMasquer(id) {
+  verifier_();
+  const m = lireMasques_().filter(x => x !== id);
+  m.unshift(String(id || '').slice(0, 40));
+  PropertiesService.getScriptProperties().setProperty('mails_masques', JSON.stringify(m.slice(0, 300)));
+  return true;
 }
 
 /** Met un mail à la corbeille (récupérable 30 jours dans Gmail). */
