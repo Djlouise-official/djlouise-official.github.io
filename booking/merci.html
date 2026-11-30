@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Merci – DJ Louise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--ink:#f5ecd9;--soft:#b5a98f;--acc:#d4af37;--dark:#17130a}
+*{box-sizing:border-box}
+html,body{min-height:100%;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;margin:0;display:grid;place-items:center}
+main{max-width:560px;text-align:center;padding:48px max(5vw,16px)}
+.ok{width:84px;height:84px;border-radius:50%;background:var(--acc);color:var(--dark);display:grid;place-items:center;margin:0 auto 26px;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ok{animation:none}}
+.ok svg{width:42px;height:42px}
+h1{font:800 clamp(34px,9vw,52px)/1.05 Syne,"Arial Black",sans-serif;letter-spacing:-.02em;margin:0 0 16px}
+p{color:var(--soft);margin:0 0 12px}
+p b{color:var(--ink)}
+a.btn{display:inline-block;margin-top:24px;background:var(--acc);color:var(--dark);font:800 17px/1 Syne,sans-serif;text-decoration:none;padding:18px 28px;border-radius:16px}
+a.btn:hover{background:#e6c65a}
+a.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <div class="ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h1>Merci pour votre demande !</h1>
+  <p><b>DJ Louise</b> a bien reçu votre demande de réservation.</p>
+  <p>Elle reviendra vers vous très rapidement, par mail ou par téléphone, pour en parler et vous envoyer un devis.</p>
+  <a class="btn" href="../">Retour à la page de DJ Louise</a>
+</main>
+</body>
+</html>
