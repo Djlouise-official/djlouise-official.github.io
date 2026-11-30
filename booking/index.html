@@ -67,15 +67,17 @@ button:disabled{opacity:.6;cursor:wait}
       <label>Type d'événement
         <select name="type" required>
           <option value="">Choisir…</option>
-          <option>Mariage</option>
-          <option>Anniversaire</option>
-          <option>Soirée privée</option>
-          <option>Soirée d'entreprise</option>
           <option>Bar / club / restaurant</option>
-          <option>Baptême / communion</option>
+          <option>Soirée privée</option>
+          <option>Anniversaire</option>
+          <option>Soirée d'entreprise</option>
           <option>Association / festival</option>
           <option>Autre</option>
+          <option>Mariage</option>
         </select>
+      </label>
+      <label id="autreBox" hidden>Précisez le type d'événement
+        <input name="typeAutre" placeholder="ex. départ en retraite, gala…" autocomplete="off">
       </label>
       <label>Pour qui ? <small>Nom de la ou des personnes fêtées (ex. Marie &amp; Tom)</small>
         <input name="concernes" required autocomplete="off">
@@ -164,6 +166,13 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyuo-IokguNZmD0epo6H
 const f = document.getElementById('f');
 const hSel = f.heures;
 for (let h = 1; h <= 10; h++) hSel.add(new Option(h + (h > 1 ? ' heures' : ' heure'), h));
+const autreBox = document.getElementById('autreBox');
+f.type.addEventListener('change', () => {
+  const on = f.type.value === 'Autre';
+  autreBox.hidden = !on; f.typeAutre.required = on;
+  if (on) f.typeAutre.focus();
+});
+const typeFinal = d => d.type === 'Autre' && d.typeAutre ? 'Autre : ' + d.typeAutre : d.type;
 f.date.min = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 
 function fin(debut, heures) {
@@ -182,7 +191,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 function recap() {
   const d = Object.fromEntries(new FormData(f));
   const rows = [
-    ['Événement', d.type],
+    ['Événement', typeFinal(d)],
     ['Pour', d.concernes],
     ['Invités', d.invites],
     ['Date', dateFr(d.date)],
@@ -216,6 +225,8 @@ f.addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = 'Envoi…';
   try {
     const body = new URLSearchParams(new FormData(f));
+    body.set('type', typeFinal(Object.fromEntries(new FormData(f))));
+    body.delete('typeAutre');
     body.set('fin', fin(f.debut.value, +f.heures.value));
     await fetch(SCRIPT_URL, {method: 'POST', mode: 'no-cors', body});
     f.hidden = true;
