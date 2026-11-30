@@ -48,10 +48,6 @@ button:disabled{opacity:.6;cursor:wait}
 .msg.ok{background:var(--acc);color:var(--dark)}
 .msg.ko{background:var(--err);color:var(--dark)}
 .hp{position:absolute;left:-9999px}
-.done{text-align:center;padding:40px 0}
-.done h2{font:800 32px/1.1 Syne,sans-serif;margin:0 0 10px}
-.done p{color:var(--soft)}
-.done a{color:var(--acc)}
 @media(min-width:900px){
   .wrap{max-width:1080px}
   .lead{max-width:560px}
@@ -111,6 +107,9 @@ button:disabled{opacity:.6;cursor:wait}
           </select>
         </label>
       </div>
+      <label id="dureeBox" hidden>Précisez la durée <small>en heures (ex. 12 ou 1,5)</small>
+        <input name="dureeAutre" type="number" min="0.5" max="48" step="0.5" inputmode="decimal">
+      </label>
     </fieldset>
 
     <fieldset>
@@ -163,11 +162,6 @@ button:disabled{opacity:.6;cursor:wait}
     </div>
   </form>
 
-  <div id="done" class="done" hidden>
-    <h2>Demande envoyée !</h2>
-    <p>Merci. Louise a bien reçu votre demande et vous répond très vite par mail.</p>
-    <p><a href="../">Retour à la page de DJ Louise</a></p>
-  </div>
 </div>
 
 <script>
@@ -177,6 +171,14 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyuo-IokguNZmD0epo6H
 const f = document.getElementById('f');
 const hSel = f.heures;
 for (let h = 1; h <= 10; h++) hSel.add(new Option(h + (h > 1 ? ' heures' : ' heure'), h));
+hSel.add(new Option('Autre', 'autre'));
+const dureeBox = document.getElementById('dureeBox');
+hSel.addEventListener('change', () => {
+  const on = hSel.value === 'autre';
+  dureeBox.hidden = !on; f.dureeAutre.required = on;
+  if (on) f.dureeAutre.focus();
+});
+const heuresVal = d => d.heures === 'autre' ? d.dureeAutre : d.heures;
 const autreBox = document.getElementById('autreBox');
 f.type.addEventListener('change', () => {
   const on = f.type.value === 'Autre';
@@ -206,7 +208,7 @@ function recap() {
     ['Pour', d.concernes],
     ['Invités', d.invites],
     ['Date', dateFr(d.date)],
-    ['Horaires', d.debut && d.heures ? d.debut.replace(':', 'h') + ' → ' + fin(d.debut, +d.heures) + ' (' + d.heures + ' h)' : ''],
+    ['Horaires', d.debut && heuresVal(d) ? d.debut.replace(':', 'h') + ' → ' + fin(d.debut, +heuresVal(d)) + ' (' + String(heuresVal(d)).replace('.', ',') + ' h)' : ''],
     ['Lieu', [d.salle, d.adresse].filter(Boolean).join(', ')],
     ['Prestation', d.prestation],
   ];
@@ -238,11 +240,12 @@ f.addEventListener('submit', async e => {
     const body = new URLSearchParams(new FormData(f));
     body.set('type', typeFinal(Object.fromEntries(new FormData(f))));
     body.delete('typeAutre');
-    body.set('fin', fin(f.debut.value, +f.heures.value));
+    const hv = heuresVal(Object.fromEntries(new FormData(f)));
+    body.set('heures', hv);
+    body.delete('dureeAutre');
+    body.set('fin', fin(f.debut.value, +hv));
     await fetch(SCRIPT_URL, {method: 'POST', mode: 'no-cors', body});
-    f.hidden = true;
-    document.getElementById('done').hidden = false;
-    scrollTo(0, 0);
+    location.href = 'merci.html';
   } catch {
     show("L'envoi n'a pas marché. Réessayez ou écrivez à louisebooking975@gmail.com.", false);
     btn.disabled = false; btn.textContent = 'Envoyer ma demande';
