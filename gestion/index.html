@@ -116,6 +116,10 @@ input[type=date],input[type=time],input[type=tel],input[type=email]{width:100%;b
 .mail.nl .de::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:middle}
 .mail:not(.nl) .su{color:var(--soft)}
 .mailr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.agr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:stretch}
+.agr .corb{color:var(--ko);font-size:18px;font-weight:700}
+.ev .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ev .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .coche{display:grid;place-items:center}
 .coche input{width:22px;height:22px;accent-color:var(--acc)}
 .barre{position:sticky;top:76px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;margin-bottom:10px}
@@ -503,7 +507,7 @@ function contenuJour(k,evs){
 function itemHtml(it){
   var inner='<span><span class="t">'+esc(it.titre)+'</span><span class="s">'+esc(it.h)+(it.lieu?' · '+esc(it.lieu):'')+'</span></span>';
   var cls='ev'+(it.att?' att':it.presta?'':' perso');
-  if(it.dem&&it.dem.statut==='acceptée'&&it.j>=AUJ())return '<div class="mailr"><button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button><button class="corb" data-annuler="'+esc(it.dem.id)+'" aria-label="Annuler cette date" style="color:var(--ko);font-size:18px;font-weight:700">✕</button></div>';
+  if(it.dem&&it.dem.statut==='acceptée'&&it.j>=AUJ())return '<div class="agr"><button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button><button class="corb" data-annuler="'+esc(it.dem.id)+'" aria-label="Annuler cette date">✕</button></div>';
   return it.dem?'<button class="'+cls+'" data-detail="'+esc(it.dem.id)+'">'+inner+'</button>':'<a class="'+cls+'" href="https://calendar.google.com/calendar/r/day/'+it.j.replace(/-/g,'/')+'?authuser='+COMPTE+'">'+inner+'</a>';
 }
 function rendreAgenda(){
